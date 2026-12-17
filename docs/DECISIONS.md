@@ -25,4 +25,4 @@ cargar sus dependencias en las compilaciones normales.
 
 ## 007 — Instalador de Windows por compilación cruzada
 Destino `x86_64-pc-windows-gnu` desde Linux, sin las herramientas de Microsoft. Tauri lo considera
-experimental; el flujo de CI en `docs/ci` construye la versión MSVC en Windows.
+experimental; el flujo de CI construye la versión MSVC en Windows.

@@ -1,4 +1,3 @@
-# Copiar a .github/workflows/ci.yml para activarlo (ver docs/ci/README.md).
 name: CI
 on:
   push:
