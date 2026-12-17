@@ -8,6 +8,7 @@ Entrada mas reciente arriba.
 - Verificado: `firu.exe` 17 de 17 en Wine (con un `bcryptprimitives.dll` de prueba, que Wine 8 no trae);
   app de escritorio con ventana real en Linux (Xvfb).
 - Sin verificar: instalador y ventana en un Windows real; el flujo de CI no se ha ejecutado.
+- Repositorio privado: github.com/jmovi093/firu.
 - Siguiente: probar en Windows, activar CI, y la lista "Despues del MVP".
 
 ## 2026-12-17 — M5 y M6 completos
