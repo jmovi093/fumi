@@ -3,10 +3,12 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use tauri::menu::{Menu, MenuItem, Submenu};
-use tauri::{App, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::webview::DownloadEvent;
+use tauri::{App, AppHandle, Manager, Webview, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
 /// Archivo que recuerda la ultima carpeta abierta.
@@ -14,7 +16,7 @@ fn memory(app: &AppHandle) -> Option<PathBuf> {
     Some(app.path().app_config_dir().ok()?.join("carpeta"))
 }
 
-/// Orden: argumento de la linea de comandos, ultima abierta, Documentos/Firu.
+/// Orden: argumento de la linea de comandos, ultima abierta, Documentos/Firu (o ~/Firu).
 fn workspace(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(arg) = std::env::args_os().nth(1) {
         return Ok(PathBuf::from(arg));
@@ -23,7 +25,12 @@ fn workspace(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(dir) = remembered.map(PathBuf::from).filter(|dir| dir.is_dir()) {
         return Ok(dir);
     }
-    let dir = app.path().document_dir()?.join("Firu");
+    // En un Linux sin carpetas XDG configuradas no hay "Documentos": se usa el home.
+    let base = app
+        .path()
+        .document_dir()
+        .or_else(|_| app.path().home_dir())?;
+    let dir = base.join("Firu");
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -62,6 +69,60 @@ fn choose_folder(app: &AppHandle) {
     });
 }
 
+/// No pisa un archivo que ya existe: respuesta.json, respuesta (1).json...
+fn free_name(dir: &Path, name: &Path) -> PathBuf {
+    // WebKit propone "a (1).json" si ya hay un "a.json" donde el guardaria:
+    // se quita ese sufijo para numerar segun la carpeta que de verdad se usa.
+    let stem = name.file_stem().unwrap_or_default().to_string_lossy();
+    let stem = stem
+        .strip_suffix(')')
+        .and_then(|rest| rest.rsplit_once(" ("))
+        .filter(|(_, n)| n.parse::<u32>().is_ok())
+        .map_or(&*stem, |(base, _)| base);
+    let extension = name
+        .extension()
+        .map(|e| format!(".{}", e.to_string_lossy()))
+        .unwrap_or_default();
+    let mut candidate = dir.join(format!("{stem}{extension}"));
+    let mut n = 1;
+    while candidate.exists() {
+        candidate = dir.join(format!("{stem} ({n}){extension}"));
+        n += 1;
+    }
+    candidate
+}
+
+/// La ventana nativa no tiene gestor de descargas: sin esto, "Descargar" no hace nada.
+fn downloads(app: AppHandle) -> impl Fn(Webview, DownloadEvent<'_>) -> bool + Send + Sync {
+    // En Linux el evento final no trae la ruta: se recuerda la que se eligio.
+    let chosen = Mutex::new(PathBuf::new());
+    move |_, event| {
+        match event {
+            DownloadEvent::Requested { destination, .. } => {
+                let dir = app.path().download_dir().or_else(|_| app.path().home_dir());
+                if let Ok(dir) = dir {
+                    let name = destination.file_name().unwrap_or("respuesta".as_ref());
+                    *destination = free_name(&dir, Path::new(name));
+                    if let Ok(mut chosen) = chosen.lock() {
+                        chosen.clone_from(destination);
+                    }
+                }
+            }
+            DownloadEvent::Finished { success, .. } => {
+                let path = chosen.lock().map(|p| p.clone()).unwrap_or_default();
+                let message = if success {
+                    format!("Guardado en {}", path.display())
+                } else {
+                    "No se pudo guardar el archivo.".into()
+                };
+                app.dialog().message(message).title("Descarga").show(|_| {});
+            }
+            _ => {}
+        }
+        true
+    }
+}
+
 fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     let url = start_server(workspace(&handle)?)?;
@@ -79,6 +140,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         .title("Firu")
         .inner_size(1280.0, 820.0)
         .min_inner_size(420.0, 480.0)
+        .on_download(downloads(handle))
         .build()?;
     Ok(())
 }

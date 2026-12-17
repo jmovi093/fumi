@@ -199,7 +199,7 @@ function Shell() {
           <Logo />
           <h1>No hay colecciones aquí todavía</h1>
           <p>
-            Firu busca carpetas con `bruno.json` dentro de <code>{workspace?.root}</code>.
+            Firu busca carpetas con <code>bruno.json</code> dentro de <code>{workspace?.root}</code>.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => void newCollection()}>
             <FolderPlus size={14} />

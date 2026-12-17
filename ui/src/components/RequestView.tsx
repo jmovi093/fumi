@@ -72,7 +72,7 @@ export function RequestView({ tab }: { tab: RequestTab }) {
                 <KVTable fixedKeys entries={doc.path_params} vars={vars} onChange={(path_params) => set({ path_params })} />
               </>
             )}
-            <p className="hint">Escribe `:nombre` en la ruta de la URL para crear un parámetro de ruta.</p>
+            <p className="hint">Escribe <code>:nombre</code> en la ruta de la URL para crear un parámetro de ruta.</p>
           </>
         )}
         {section === 'headers' && <KVTable keyLabel="Header" entries={doc.headers} vars={vars} onChange={(headers) => set({ headers })} />}
@@ -84,7 +84,7 @@ export function RequestView({ tab }: { tab: RequestTab }) {
           <>
             <KVTable keyLabel="Expresión" valueLabel="Operador y valor" entries={doc.assertions} onChange={(assertions) => set({ assertions })} />
             <p className="hint">
-              Por ejemplo `res.status` con `eq 200`. Operadores: eq, neq, gt, gte, lt, lte, contains, startsWith, endsWith, matches, between, in, length, isString, isNumber, isArray, isDefined, isEmpty.
+              Por ejemplo <code>res.status</code> con <code>eq 200</code>. Operadores: eq, neq, gt, gte, lt, lte, contains, startsWith, endsWith, matches, between, in, length, isString, isNumber, isArray, isDefined, isEmpty.
             </p>
           </>
         )}

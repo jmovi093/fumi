@@ -190,11 +190,13 @@ export function Sidebar({ onPick }: { onPick: () => void }) {
           <FolderPlus size={15} />
         </IconButton>
       </div>
-      <ul role="tree" className="tree">
-        {nodes.map((node) => (
-          <Row key={node.id} node={node} depth={0} filtering={!!text} onPick={onPick} />
-        ))}
-      </ul>
+      {nodes.length > 0 && (
+        <ul role="tree" className="tree">
+          {nodes.map((node) => (
+            <Row key={node.id} node={node} depth={0} filtering={!!text} onPick={onPick} />
+          ))}
+        </ul>
+      )}
       {tree && !tree.tree.length && (
         <div className="sidebar-empty">
           <p>Esta colección está vacía.</p>
