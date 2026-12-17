@@ -566,6 +566,7 @@ dependencies = [
  "firu-core",
  "firu-lang",
  "futures-util",
+ "getrandom 0.4.4",
  "mime_guess",
  "notify",
  "reqwest",

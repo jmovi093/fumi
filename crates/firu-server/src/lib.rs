@@ -61,14 +61,9 @@ pub fn load_or_create_token() -> std::io::Result<String> {
     Ok(token)
 }
 
-/// `RandomState` se siembra con aleatoriedad del sistema operativo.
+/// 128 bits del generador aleatorio del sistema operativo, en hexadecimal.
 pub fn random_token() -> String {
-    use std::hash::{BuildHasher, Hasher, RandomState};
-    (0..2)
-        .map(|i| {
-            let mut hasher = RandomState::new().build_hasher();
-            hasher.write_u32(i);
-            format!("{:016x}", hasher.finish())
-        })
-        .collect()
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).expect("el sistema no entrega numeros aleatorios");
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
