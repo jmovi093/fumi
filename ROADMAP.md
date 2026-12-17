@@ -41,8 +41,10 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Publicado por Tailscale para que Josue lo revise
 
 ## M7 — Escritorio y CI
-- [ ] CI en GitHub Actions (fmt, clippy, pruebas)
-- [ ] App Tauri e instalador de Windows
+- [ ] CI en GitHub Actions: flujo escrito en `docs/ci`, falta activarlo (permiso `workflow`) y verlo pasar
+- [x] App Tauri (verificada en Linux)
+- [x] Instalador de Windows generado
+- [ ] Instalador probado en un Windows real
 
 ## Despues del MVP
 - Runner de carpeta con vista de resultados en la UI, iteraciones con CSV/JSON

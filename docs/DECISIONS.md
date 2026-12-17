@@ -17,3 +17,12 @@ Es el motor del modo seguro de Bruno. Sin acceso a disco ni red, con limite de m
 
 ## 005 — Toolchain en /mnt/data
 `/home` de jmvserver estaba al 98%.
+
+## 006 — Escritorio como envoltorio fino
+La app Tauri no usa IPC: carga la misma interfaz desde el servidor local. Un solo camino de código
+para web y escritorio, y la ventana no recibe permisos nativos. Vive fuera del workspace para no
+cargar sus dependencias en las compilaciones normales.
+
+## 007 — Instalador de Windows por compilación cruzada
+Destino `x86_64-pc-windows-gnu` desde Linux, sin las herramientas de Microsoft. Tauri lo considera
+experimental; el flujo de CI en `docs/ci` construye la versión MSVC en Windows.

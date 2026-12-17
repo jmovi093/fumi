@@ -48,6 +48,10 @@ CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
   cargo build --release --target x86_64-pc-windows-gnu -p firu-cli
 ```
 
+## Escritorio
+
+`desktop/` convierte la interfaz en una aplicación con instalador. Ver [desktop/README.md](desktop/README.md).
+
 ## Estructura
 
 | Ruta | Contenido |
@@ -57,6 +61,7 @@ CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
 | `crates/firu-server` | API local y la interfaz incrustada |
 | `crates/firu-cli` | El binario `firu` |
 | `ui` | React, TypeScript y CodeMirror |
+| `desktop` | Envoltorio Tauri |
 | `examples/demo` | Colección de ejemplo |
 
 Más detalle en [arquitectura](docs/ARCHITECTURE.md), [seguridad](docs/SECURITY.md),

@@ -2,6 +2,14 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-17 — M7 casi completo
+- Hecho: `firu.exe` e instalador de Windows por compilacion cruzada, app Tauri, flujo de CI en `docs/ci`,
+  token con `getrandom`, rutas sin prefijo extendido en Windows.
+- Verificado: `firu.exe` 17 de 17 en Wine (con un `bcryptprimitives.dll` de prueba, que Wine 8 no trae);
+  app de escritorio con ventana real en Linux (Xvfb).
+- Sin verificar: instalador y ventana en un Windows real; el flujo de CI no se ha ejecutado.
+- Siguiente: probar en Windows, activar CI, y la lista "Despues del MVP".
+
 ## 2026-12-17 — M5 y M6 completos
 - Hecho: interfaz web, recorrido e2e, peores casos, binario release en `~/bin/firu`.
 - Publicado: servicios de usuario `firu` y `firu-demo-api`; `tailscale serve` en el puerto 8445.
