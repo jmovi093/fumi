@@ -8,10 +8,10 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Estructura del repo y documentos de seguimiento
 
 ## M1 — `firu-lang`: leer y escribir `.bru`
-- [ ] Parser de bloques sin perdidas
-- [ ] Modelo tipado: peticion, carpeta, coleccion, entorno
-- [ ] Escritor que solo reescribe lo que cambio
-- [ ] Pruebas de compatibilidad contra `@usebruno/lang`
+- [x] Parser de bloques sin perdidas
+- [x] Modelo tipado: peticion, carpeta, coleccion, entorno
+- [x] Escritor que solo reescribe lo que cambio
+- [x] Pruebas de compatibilidad contra `@usebruno/lang`
 
 ## M2 — `firu-core` + CLI
 - [ ] Cargar coleccion (bruno.json, carpetas, entornos, .env)

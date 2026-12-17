@@ -1,0 +1,7 @@
+{
+  "name": "firu-compat",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node compat.mjs" },
+  "dependencies": { "@usebruno/lang": "0.42.0" }
+}
