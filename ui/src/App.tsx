@@ -111,15 +111,25 @@ function useDiskChanges() {
   useEffect(() => {
     const events = api.events();
     let timer = 0;
+    let listTimer = 0;
     events.onmessage = (message) => {
       const { path } = JSON.parse(message.data as string) as { path: string };
-      if (path && collection && path !== collection && !path.startsWith(`${collection}/`)) return;
+      const outside = !!collection && path !== collection && !path.startsWith(`${collection}/`);
+      // Puede haber aparecido o desaparecido una coleccion: se vuelve a leer la lista.
+      // La espera da tiempo a que termine de copiarse una carpeta entera.
+      const listed = useStore.getState().workspace?.collections.length;
+      if (!listed || outside || path.endsWith('bruno.json')) {
+        clearTimeout(listTimer);
+        listTimer = window.setTimeout(() => void useStore.getState().refreshWorkspace().catch(report), 500);
+      }
+      if (!listed || (path && outside)) return;
       // Un guardado produce varios avisos seguidos; se atienden juntos.
       clearTimeout(timer);
       timer = window.setTimeout(() => void useStore.getState().syncFromDisk(), 150);
     };
     return () => {
       clearTimeout(timer);
+      clearTimeout(listTimer);
       events.close();
     };
   }, [collection]);

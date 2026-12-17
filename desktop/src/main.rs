@@ -140,6 +140,9 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         .title("Firu")
         .inner_size(1280.0, 820.0)
         .min_inner_size(420.0, 480.0)
+        // En pantallas chicas la ventana no debe salirse ni tapar los botones de abajo.
+        .center()
+        .prevent_overflow()
         .on_download(downloads(handle))
         .build()?;
     Ok(())

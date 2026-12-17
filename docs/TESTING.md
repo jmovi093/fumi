@@ -22,3 +22,9 @@ Trabaja sobre una copia temporal de `examples/demo`.
 
 Probado con 500 peticiones, 6 niveles de carpetas, nombres y URL muy largos, texto no latino, un `.bru`
 roto y una respuesta de 1,1 MB, en 1100 px y 390 px: sin desborde horizontal; carga en torno a 1,2 s.
+
+## App instalada
+
+Probar siempre el paquete instalado y abierto sin argumentos, no solo el binario compilado: asi se
+encontro el cierre por la carpeta de documentos. En Linux, `xvfb` mas `xdotool`; en Windows,
+`dockur/windows` (requiere KVM) manejado por su visor en el puerto 8006.

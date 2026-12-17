@@ -2,6 +2,14 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-17 — Probado instalado en Linux y en Windows 11
+- Hecho: `.deb` instalado y usado con xdotool; Windows 11 Enterprise de evaluacion en `dockur/windows`
+  (disco en `/mnt/data/dev/winvm`, contenedor `firu-windows`, puertos 8006 y 3389 solo en localhost).
+- Corregido: cierre al abrir sin carpeta de documentos; descargas sin aviso; colecciones creadas por
+  fuera que no aparecian; ventana mas grande que la pantalla; detalles visuales.
+- Verificado en Windows: instalador, `firu.exe` 17 de 17, ejecutar todo, descargar, copiar, recarga en vivo.
+- Siguiente: activar CI; medir en Windows contra Bruno.
+
 ## 2026-12-17 — Comparacion con Bruno y preparacion de Windows
 - Hecho: mediciones en `docs/bench`; cliente HTTP reutilizado; arbol con memo.
 - Verificado: `scripts/check.sh`, e2e completo.

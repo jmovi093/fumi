@@ -44,6 +44,7 @@ interface State {
   cancel(key: string): void;
   refreshVars(): Promise<void>;
   syncFromDisk(): Promise<void>;
+  refreshWorkspace(): Promise<void>;
   renamed(oldId: string, newId: string): Promise<void>;
   removed(id: string): void;
   setInsecure(value: boolean): void;
@@ -268,6 +269,13 @@ export const useStore = create<State>((set, get) => {
         // Sin variables solo se pierde el resaltado.
         set({ vars: {} });
       }
+    },
+
+    async refreshWorkspace() {
+      const workspace = await api.workspace();
+      set({ workspace });
+      const first = workspace.collections[0];
+      if (first && !workspace.collections.some((c) => c.path === get().collection)) await get().selectCollection(first.path);
     },
 
     async syncFromDisk() {

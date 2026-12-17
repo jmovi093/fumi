@@ -160,6 +160,19 @@ try {
   await page.getByRole('button', { name: 'Borrar' }).click();
   await tree.getByRole('treeitem', { name: /Renombrada/ }).waitFor({ state: 'detached' });
 
+  log('coleccion creada por fuera, partiendo de una carpeta vacia');
+  const empty = join(work, '..', `${work.split('/').pop()}-vacia`);
+  mkdirSync(empty);
+  processes.push(spawn(bin, ['serve', empty, '--port', '4692', '--token', token], { env, stdio: 'ignore' }));
+  await wait(700);
+  const second = await context.newPage();
+  await second.goto(`http://127.0.0.1:4692/#token=${token}`);
+  await second.getByRole('button', { name: 'Crear colección' }).waitFor();
+  cpSync(join(root, 'examples/demo'), join(empty, 'copiada'), { recursive: true });
+  await second.getByRole('treeitem', { name: /Iniciar sesion/ }).waitFor();
+  await second.close();
+  rmSync(empty, { recursive: true, force: true });
+
   log('tema claro');
   await open('Listar productos');
   await page.getByRole('button', { name: 'Cambiar tema' }).click();

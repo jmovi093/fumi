@@ -44,7 +44,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [ ] CI en GitHub Actions: flujo escrito en `docs/ci`, falta activarlo (permiso `workflow`) y verlo pasar
 - [x] App Tauri (verificada en Linux)
 - [x] Instalador de Windows generado
-- [ ] Instalador probado en un Windows real
+- [x] Instalador probado en Windows 11 (VM) y paquete .deb probado en Linux
 
 ## Despues del MVP
 - Runner de carpeta con vista de resultados en la UI, iteraciones con CSV/JSON
