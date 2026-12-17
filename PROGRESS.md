@@ -2,6 +2,13 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-17 — M5 y M6 completos
+- Hecho: interfaz web, recorrido e2e, peores casos, binario release en `~/bin/firu`.
+- Publicado: servicios de usuario `firu` y `firu-demo-api`; `tailscale serve` en el puerto 8445.
+  Espacio de revision en `~/firu-revision` (copias, no los originales).
+- Verificado: `scripts/check.sh`, `scripts/e2e.mjs` 12 de 12, demo 17 de 17 por HTTPS.
+- Siguiente: M7, CI y escritorio.
+
 ## 2026-12-17 — M2, M3 y M4 completos
 - Hecho: `firu-core` (coleccion, variables, herencia, HTTP, QuickJS), CLI (`run`, `ls`, `check`, `new`,
   `serve`, `demo`), servidor con API, token, control de Host y vigilancia de archivos.

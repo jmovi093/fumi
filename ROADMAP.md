@@ -29,16 +29,16 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Vigilancia de archivos: cambios externos se reflejan en vivo
 
 ## M5 — Interfaz
-- [ ] Arbol de la coleccion, pestanas, editor de peticion
-- [ ] Visor de respuesta (JSON, headers, pruebas, tiempo, tamano)
-- [ ] Entornos y variables
-- [ ] Paleta de comandos y atajos
-- [ ] Crear, renombrar, borrar
+- [x] Arbol de la coleccion, pestanas, editor de peticion
+- [x] Visor de respuesta (JSON, headers, pruebas, tiempo, tamano)
+- [x] Entornos y variables
+- [x] Paleta de comandos y atajos
+- [x] Crear, renombrar, borrar
 
 ## M6 — Revision
-- [ ] Coleccion demo con API de prueba integrada
-- [ ] Prueba de punta a punta en navegador, peores casos (`break-ui`)
-- [ ] Publicado por Tailscale para que Josue lo revise
+- [x] Coleccion demo con API de prueba integrada
+- [x] Prueba de punta a punta en navegador, peores casos (`break-ui`)
+- [x] Publicado por Tailscale para que Josue lo revise
 
 ## M7 — Escritorio y CI
 - [ ] CI en GitHub Actions (fmt, clippy, pruebas)

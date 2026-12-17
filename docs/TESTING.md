@@ -6,3 +6,19 @@
 - Compatibilidad: `tests/compat` compara el parser de Firu con `@usebruno/lang`.
 - Integracion: la coleccion demo contra la API de prueba integrada (`firu demo`).
 - UI: recorrido con Playwright y capturas.
+
+## Recorrido de la interfaz
+
+Construir antes (`cd ui && npm run build`, luego `cargo build`) y correr:
+
+```bash
+PLAYWRIGHT_FROM=/ruta/a/package.json node scripts/e2e.mjs [carpeta-de-capturas]
+```
+
+`PLAYWRIGHT_FROM` apunta a un `package.json` cuyo `node_modules` tenga `playwright`.
+Trabaja sobre una copia temporal de `examples/demo`.
+
+## Peores casos
+
+Probado con 500 peticiones, 6 niveles de carpetas, nombres y URL muy largos, texto no latino, un `.bru`
+roto y una respuesta de 1,1 MB, en 1100 px y 390 px: sin desborde horizontal; carga en torno a 1,2 s.

@@ -1,0 +1,61 @@
+# Firu
+
+Cliente de API escrito en Rust, compatible con las colecciones `.bru` de [Bruno](https://www.usebruno.com).
+Las peticiones, variables y entornos son archivos de texto en una carpeta: se versionan con git y
+un agente puede configurarlos sin tocar la interfaz.
+
+![Editor de peticiones con la respuesta al lado](docs/img/peticion.png)
+
+## Qué hace
+
+- Lee y escribe `.bru` sin pérdidas: lo que Firu no entiende se conserva tal cual.
+- Variables con la precedencia de Bruno, entornos, `.env`, secretos fuera del repo y variables dinámicas.
+- Parámetros de ruta y consulta, headers heredados, auth (Bearer, Basic, API key), JSON, texto, XML,
+  GraphQL, formularios y multipart.
+- Scripts y pruebas en un QuickJS aislado: `req`, `res`, `bru`, `test`, `expect`, `assert`.
+- Interfaz web incrustada en el binario, con recarga en vivo cuando un archivo cambia en disco.
+- CLI para correr una colección completa y usarla en CI.
+
+![Ejecución de una colección completa](docs/img/ejecucion.png)
+
+## Empezar
+
+Requiere Rust (edición 2024) y Node 22 o posterior.
+
+```bash
+(cd ui && npm ci && npm run build)
+cargo build --release
+./target/release/firu demo &                 # API de prueba en 127.0.0.1:4477
+./target/release/firu serve examples/demo    # imprime la URL con el token
+```
+
+Desde la terminal:
+
+```bash
+firu ls examples/demo
+firu run examples/demo --env local    # código de salida distinto de 0 si algo falla
+firu check examples/demo              # revisa la colección sin enviar nada
+firu new mi-coleccion
+```
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `crates/firu-lang` | Parser y escritor `.bru` |
+| `crates/firu-core` | Colecciones, variables, HTTP, scripts y ejecución |
+| `crates/firu-server` | API local y la interfaz incrustada |
+| `crates/firu-cli` | El binario `firu` |
+| `ui` | React, TypeScript y CodeMirror |
+| `examples/demo` | Colección de ejemplo |
+
+Más detalle en [arquitectura](docs/ARCHITECTURE.md), [seguridad](docs/SECURITY.md),
+[cómo configurar colecciones con un agente](docs/agents/configurar-colecciones.md),
+[notas de aprendizaje](docs/learning) y [roadmap](ROADMAP.md).
+
+## Seguridad
+
+Firu ejecuta peticiones y scripts en la máquina donde corre. Escucha solo en `127.0.0.1`, exige un
+token y valida el header `Host`. No lo exponga a internet.
+
+Proyecto independiente, sin relación con Bruno.
