@@ -66,7 +66,7 @@ CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
 
 Más detalle en [arquitectura](docs/ARCHITECTURE.md), [seguridad](docs/SECURITY.md),
 [cómo configurar colecciones con un agente](docs/agents/configurar-colecciones.md),
-[notas de aprendizaje](docs/learning) y [roadmap](ROADMAP.md).
+[notas de aprendizaje](docs/learning), [comparación con Bruno](docs/bench) y [roadmap](ROADMAP.md).
 
 ## Seguridad
 

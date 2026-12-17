@@ -2,6 +2,12 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-17 — Comparacion con Bruno y preparacion de Windows
+- Hecho: mediciones en `docs/bench`; cliente HTTP reutilizado; arbol con memo.
+- Verificado: `scripts/check.sh`, e2e completo.
+- Siguiente: VT-x activado en el BIOS y reinicio; montar Windows en Docker (dockur/windows) y probar
+  el instalador `Firu_0.1.0_x64-setup.exe` (en `~/compartir`). Puertos solo en localhost o tailnet.
+
 ## 2026-12-17 — M7 casi completo
 - Hecho: `firu.exe` e instalador de Windows por compilacion cruzada, app Tauri, flujo de CI en `docs/ci`,
   token con `getrandom`, rutas sin prefijo extendido en Windows.

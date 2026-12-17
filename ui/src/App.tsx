@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { Command as CommandIcon, FolderPlus, KeyRound, Layers, PanelLeft, ShieldCheck, ShieldOff, SunMoon, Unplug, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, setToken } from './api';
 import { EnvDialog } from './components/EnvDialog';
 import { Palette } from './components/Palette';
@@ -15,6 +15,9 @@ import { isDirty, report, useStore, type Tab } from './store';
 import { toggleTheme } from './theme';
 
 const Logo = () => <img src="/favicon.svg" alt="" width={22} height={22} />;
+
+// En pantalla ancha no hay nada que cerrar. Fuera del componente para no cambiar en cada dibujo.
+const stayOpen = () => {};
 
 export function App() {
   const status = useStore((s) => s.status);
@@ -132,6 +135,8 @@ function Shell() {
   useShortcuts(openPalette);
   useDiskChanges();
 
+  const closeDrawer = useCallback(() => setDrawer(false), []);
+
   const workarea = (
     <main className="workarea">
       <TabBar />
@@ -204,13 +209,13 @@ function Shell() {
       ) : narrow ? (
         <div className="body">
           <div className={clsx('drawer', drawer && 'open')} inert={!drawer}>
-            <Sidebar onPick={() => setDrawer(false)} />
+            <Sidebar onPick={closeDrawer} />
           </div>
           {drawer && <button type="button" className="drawer-scrim" aria-label="Cerrar colección" onClick={() => setDrawer(false)} />}
           {workarea}
         </div>
       ) : (
-        <Split className="body" storage="split.sidebar" initial={0.2} min={0.12} max={0.4} first={<Sidebar onPick={() => {}} />} second={workarea} />
+        <Split className="body" storage="split.sidebar" initial={0.2} min={0.12} max={0.4} first={<Sidebar onPick={stayOpen} />} second={workarea} />
       )}
 
       <Palette open={palette} onClose={() => setPalette(false)} onEnvironments={() => setEnvironments(true)} />

@@ -1,7 +1,7 @@
 import { ContextMenu } from '@base-ui/react/context-menu';
 import clsx from 'clsx';
 import { ChevronRight, Copy, Ellipsis, FilePlus2, Folder, FolderPlus, Pencil, Play, Search, Settings2, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { create } from 'zustand';
 import { api } from '../api';
 import { flatten, report, useStore } from '../store';
@@ -90,7 +90,8 @@ function actionsFor(node: TreeNode): Action[] {
   ];
 }
 
-function Row({ node, depth, filtering, onPick }: { node: TreeNode; depth: number; filtering: boolean; onPick: () => void }) {
+// Con memo, abrir una peticion solo vuelve a dibujar las filas que cambian y no las mil.
+const Row = memo(function Row({ node, depth, filtering, onPick }: { node: TreeNode; depth: number; filtering: boolean; onPick: () => void }) {
   const collection = useStore((s) => s.collection);
   const selected = useStore((s) => s.active === `request:${node.id}`);
   const stored = useOpenFolders((s) => s.open[`${collection}:${node.id}`]);
@@ -157,7 +158,7 @@ function Row({ node, depth, filtering, onPick }: { node: TreeNode; depth: number
       )}
     </li>
   );
-}
+});
 
 function filter(nodes: TreeNode[], text: string): TreeNode[] {
   return nodes.flatMap((node) => {
@@ -168,7 +169,9 @@ function filter(nodes: TreeNode[], text: string): TreeNode[] {
 }
 
 export function Sidebar({ onPick }: { onPick: () => void }) {
-  const { tree, openSettings, runFolder } = useStore();
+  const tree = useStore((state) => state.tree);
+  const openSettings = useStore((state) => state.openSettings);
+  const runFolder = useStore((state) => state.runFolder);
   const [query, setQuery] = useState('');
   const text = query.trim().toLowerCase();
   const nodes = tree ? (text ? filter(tree.tree, text) : tree.tree) : [];
