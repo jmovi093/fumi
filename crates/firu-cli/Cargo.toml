@@ -1,0 +1,18 @@
+[package]
+name = "firu-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+firu-core = { path = "../firu-core" }
+firu-lang = { path = "../firu-lang" }
+serde.workspace = true
+serde_json.workspace = true
+firu-server = { path = "../firu-server" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros"] }
+
+[[bin]]
+name = "firu"
+path = "src/main.rs"

@@ -1,0 +1,25 @@
+meta {
+  name: Listar productos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/productos
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.productos: isArray
+  res.body.total: gte 1
+}
+
+tests {
+  test("cada producto tiene precio", () => {
+    for (const producto of res.body.productos) {
+      expect(producto.precio).to.be.a("number");
+    }
+  });
+}

@@ -1,0 +1,45 @@
+meta {
+  name: Eco
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/echo?origen=firu&id={{$guid}}
+  body: formUrlEncoded
+  auth: none
+}
+
+params:query {
+  origen: firu
+  id: {{$guid}}
+}
+
+headers {
+  x-marca: {{marca}}
+  ~x-apagado: no se envia
+}
+
+body:form-urlencoded {
+  nombre: Josue Montero
+  momento: {{$isoTimestamp}}
+}
+
+script:pre-request {
+  bru.setVar("marca", "desde-pre-request");
+  req.setHeader("x-script", "si");
+}
+
+script:post-response {
+  console.log("metodo recibido", res.body.method);
+}
+
+tests {
+  test("el servidor vio los headers", () => {
+    expect(res.body.headers).to.have.property("x-marca", "desde-pre-request");
+    expect(res.body.headers).to.have.property("x-cliente", "firu");
+    expect(res.body.headers["x-script"]).to.equal("si");
+    expect(res.body.headers).to.not.have.property("x-apagado");
+    expect(res.body.body).to.include("nombre=Josue+Montero");
+  });
+}

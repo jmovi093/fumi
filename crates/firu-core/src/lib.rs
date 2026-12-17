@@ -1,0 +1,17 @@
+//! Nucleo de Firu: todo lo que una peticion necesita, sin saber de interfaces.
+//!
+//! `collection` lee y escribe la carpeta, `prepare` arma la peticion, `http` la envia,
+//! `script` corre JavaScript y `run` une las fases en orden.
+
+pub mod collection;
+mod error;
+pub mod http;
+pub mod prepare;
+pub mod run;
+pub mod script;
+pub mod secrets;
+pub mod vars;
+
+pub use collection::{Collection, Node, NodeKind};
+pub use error::{Error, Result};
+pub use run::{RunOptions, RunResult, Session, run_many, run_request};

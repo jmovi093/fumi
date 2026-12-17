@@ -14,19 +14,19 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Pruebas de compatibilidad contra `@usebruno/lang`
 
 ## M2 — `firu-core` + CLI
-- [ ] Cargar coleccion (bruno.json, carpetas, entornos, .env)
-- [ ] Variables con la precedencia de Bruno y variables dinamicas
-- [ ] Ejecutar HTTP: params, headers, cuerpos, auth heredada
-- [ ] `firu ls`, `firu run`, `firu check`
+- [x] Cargar coleccion (bruno.json, carpetas, entornos, .env)
+- [x] Variables con la precedencia de Bruno y variables dinamicas
+- [x] Ejecutar HTTP: params, headers, cuerpos, auth heredada
+- [x] `firu ls`, `firu run`, `firu check`
 
 ## M3 — Scripts y pruebas
-- [ ] QuickJS aislado con `req`, `res`, `bru`
-- [ ] `vars:post-response`, `assert`, `script:*`, `tests`
-- [ ] Reporte JSON y codigo de salida para CI
+- [x] QuickJS aislado con `req`, `res`, `bru`
+- [x] `vars:post-response`, `assert`, `script:*`, `tests`
+- [x] Reporte JSON y codigo de salida para CI
 
 ## M4 — Servidor local
-- [ ] API REST sobre el nucleo, con token
-- [ ] Vigilancia de archivos: cambios externos se reflejan en vivo
+- [x] API REST sobre el nucleo, con token
+- [x] Vigilancia de archivos: cambios externos se reflejan en vivo
 
 ## M5 — Interfaz
 - [ ] Arbol de la coleccion, pestanas, editor de peticion

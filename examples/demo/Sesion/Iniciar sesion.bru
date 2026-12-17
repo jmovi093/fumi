@@ -1,0 +1,31 @@
+meta {
+  name: Iniciar sesion
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usuario": "{{usuario}}",
+    "clave": "{{clave}}"
+  }
+}
+
+vars:post-response {
+  token: res.body.token
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isString
+}
+
+docs {
+  Devuelve un token y lo guarda como variable `token`.
+}

@@ -1,0 +1,10 @@
+meta {
+  name: Productos
+  seq: 2
+}
+
+tests {
+  test("responde en menos de 2 segundos", () => {
+    expect(res.getResponseTime()).to.be.below(2000);
+  });
+}
