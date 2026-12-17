@@ -66,7 +66,7 @@ pub struct Collection {
 impl Collection {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let root = path.canonicalize().at(path)?;
+        let root = dunce::canonicalize(path).at(path)?;
         let config_path = root.join("bruno.json");
         if !config_path.is_file() {
             return Err(Error::NotACollection(root));
@@ -131,7 +131,7 @@ impl Collection {
         while !existing.exists() {
             existing = existing.parent().unwrap_or(&self.root);
         }
-        let real = existing.canonicalize().at(existing)?;
+        let real = dunce::canonicalize(existing).at(existing)?;
         if !real.starts_with(&self.root) {
             return Err(Error::BadPath(id.into()));
         }

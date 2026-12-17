@@ -33,9 +33,19 @@ Desde la terminal:
 
 ```bash
 firu ls examples/demo
-firu run examples/demo --env local    # código de salida distinto de 0 si algo falla
+firu run -C examples/demo --env local # código de salida distinto de 0 si algo falla
 firu check examples/demo              # revisa la colección sin enviar nada
 firu new mi-coleccion
+```
+
+### Windows
+
+Se compila desde Linux con MinGW:
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
+  cargo build --release --target x86_64-pc-windows-gnu -p firu-cli
 ```
 
 ## Estructura

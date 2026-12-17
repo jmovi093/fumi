@@ -41,7 +41,7 @@ impl std::ops::Deref for SharedState {
 
 impl SharedState {
     pub fn new(config: Config, address: SocketAddr) -> std::io::Result<Self> {
-        let root = config.root.canonicalize()?;
+        let root = dunce::canonicalize(&config.root)?;
         let mut hosts = vec!["localhost".into(), "127.0.0.1".into(), "[::1]".into()];
         if !address.ip().is_unspecified() {
             hosts.push(address.ip().to_string());

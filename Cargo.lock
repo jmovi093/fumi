@@ -535,6 +535,7 @@ name = "firu-core"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "dunce",
  "fastrand",
  "firu-lang",
  "reqwest",
@@ -563,6 +564,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64",
+ "dunce",
  "firu-core",
  "firu-lang",
  "futures-util",
