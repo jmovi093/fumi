@@ -21,12 +21,46 @@ use crate::vars::Vars;
 pub type Overrides = BTreeMap<String, Option<Value>>;
 
 /// Lo que persiste entre peticiones mientras Firu esta abierto.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Session {
     pub runtime: Vars,
     pub collection_vars: Vars,
     pub env_overrides: HashMap<String, Overrides>,
     pub cookies: Arc<Jar>,
+}
+
+impl Session {
+    /// Trae solo lo que cambio entre `before` y `after`.
+    ///
+    /// Permite ejecutar sobre una copia sin bloquear la sesion durante la red,
+    /// y que dos peticiones simultaneas no se pisen las variables.
+    pub fn merge(&mut self, before: &Session, after: Session) {
+        fn apply(target: &mut Vars, before: &Vars, after: Vars) {
+            for key in before.keys().filter(|k| !after.contains_key(*k)) {
+                target.remove(key);
+            }
+            for (key, value) in after {
+                if before.get(&key) != Some(&value) {
+                    target.insert(key, value);
+                }
+            }
+        }
+        apply(&mut self.runtime, &before.runtime, after.runtime);
+        apply(
+            &mut self.collection_vars,
+            &before.collection_vars,
+            after.collection_vars,
+        );
+        for (env, changes) in after.env_overrides {
+            let old = before.env_overrides.get(&env);
+            let target = self.env_overrides.entry(env).or_default();
+            for (key, value) in changes {
+                if old.and_then(|o| o.get(&key)) != Some(&value) {
+                    target.insert(key, value);
+                }
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -463,4 +497,28 @@ pub async fn run_many(
         results.push(result);
     }
     Ok(results)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn merging_parallel_runs_keeps_both_changes() {
+        let mut shared = Session::default();
+        shared.runtime.insert("borrar".into(), 1.into());
+        let before = shared.clone();
+        let mut first = before.clone();
+        first.runtime.insert("a".into(), 1.into());
+        first.runtime.remove("borrar");
+        let mut second = before.clone();
+        second.runtime.insert("b".into(), 2.into());
+
+        shared.merge(&before, first);
+        shared.merge(&before, second);
+        assert_eq!(
+            Value::Object(shared.runtime),
+            serde_json::json!({ "a": 1, "b": 2 })
+        );
+    }
 }

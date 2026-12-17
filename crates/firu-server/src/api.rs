@@ -411,8 +411,9 @@ async fn run(
 ) -> Reply<RunView> {
     let collection = state.collection(&t.c)?;
     collection.resolve(&t.id)?;
-    let session = state.session(&collection).await;
-    let mut session = session.lock().await;
+    let shared = state.session(&collection).await;
+    let before = shared.lock().await.clone();
+    let mut session = before.clone();
     let result = run_request(
         &collection,
         &t.id,
@@ -421,6 +422,7 @@ async fn run(
         &body.options(),
     )
     .await?;
+    shared.lock().await.merge(&before, session);
     Ok(Json(view(result)))
 }
 
@@ -431,9 +433,11 @@ async fn run_folder(
 ) -> Reply<Vec<RunView>> {
     let collection = state.collection(&t.c)?;
     let ids = requests_under(&collection, &t.id)?;
-    let session = state.session(&collection).await;
-    let mut session = session.lock().await;
+    let shared = state.session(&collection).await;
+    let before = shared.lock().await.clone();
+    let mut session = before.clone();
     let results = run_many(&collection, &ids, &mut session, &body.options(), |_| {}).await?;
+    shared.lock().await.merge(&before, session);
     Ok(Json(results.into_iter().map(view).collect()))
 }
 
