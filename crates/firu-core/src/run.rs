@@ -27,6 +27,7 @@ pub struct Session {
     pub collection_vars: Vars,
     pub env_overrides: HashMap<String, Overrides>,
     pub cookies: Arc<Jar>,
+    pub clients: http::Clients,
 }
 
 impl Session {
@@ -411,6 +412,7 @@ pub async fn run_request(
     let response = match http::send(
         &prepared,
         options.http,
+        &session.clients,
         session.cookies.clone(),
         collection.root(),
     )

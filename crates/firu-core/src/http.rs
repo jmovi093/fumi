@@ -1,7 +1,8 @@
 //! Envio por red.
 
+use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use reqwest::cookie::Jar;
@@ -13,7 +14,7 @@ use crate::prepare::{Body, PartValue, Prepared, get_header};
 /// Mas que esto no se guarda en memoria.
 const MAX_BODY: usize = 50 * 1024 * 1024;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct HttpOptions {
     pub timeout: Duration,
     pub max_redirects: usize,
@@ -27,6 +28,32 @@ impl Default for HttpOptions {
             max_redirects: 5,
             insecure: false,
         }
+    }
+}
+
+/// Crear un cliente cuesta varios milisegundos (carga los certificados del
+/// sistema) y cada uno tiene su propio grupo de conexiones: se reutilizan.
+#[derive(Debug, Clone, Default)]
+pub struct Clients(Arc<Mutex<HashMap<HttpOptions, reqwest::Client>>>);
+
+impl Clients {
+    /// Todas las llamadas de una misma sesion deben pasar el mismo `jar`.
+    fn get(&self, options: HttpOptions, jar: Arc<Jar>) -> Result<reqwest::Client, String> {
+        // Si otro hilo entro en panico, el mapa sigue siendo valido.
+        let mut clients = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(client) = clients.get(&options) {
+            return Ok(client.clone());
+        }
+        let client = reqwest::Client::builder()
+            .timeout(options.timeout)
+            .redirect(reqwest::redirect::Policy::limited(options.max_redirects))
+            .tls_danger_accept_invalid_certs(options.insecure)
+            .cookie_provider(jar)
+            .user_agent(concat!("firu/", env!("CARGO_PKG_VERSION")))
+            .build()
+            .map_err(|e| format!("no se pudo crear el cliente HTTP: {e}"))?;
+        clients.insert(options, client.clone());
+        Ok(client)
     }
 }
 
@@ -75,17 +102,11 @@ fn explain(error: &reqwest::Error) -> String {
 pub async fn send(
     prepared: &Prepared,
     options: HttpOptions,
+    clients: &Clients,
     jar: Arc<Jar>,
     base_dir: &Path,
 ) -> Result<Response, String> {
-    let client = reqwest::Client::builder()
-        .timeout(options.timeout)
-        .redirect(reqwest::redirect::Policy::limited(options.max_redirects))
-        .tls_danger_accept_invalid_certs(options.insecure)
-        .cookie_provider(jar)
-        .user_agent(concat!("firu/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .map_err(|e| format!("no se pudo crear el cliente HTTP: {e}"))?;
+    let client = clients.get(options, jar)?;
 
     let method = reqwest::Method::from_bytes(prepared.method.as_bytes())
         .map_err(|_| format!("metodo no valido: {}", prepared.method))?;
