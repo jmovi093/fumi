@@ -2,6 +2,11 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-17 — CI activo
+- Verificado: pruebas en verde en GitHub y trabajo `windows` (MSVC, 22 min) con artefacto `firu-windows`.
+- Sin probar: ese instalador MSVC no se ha ejecutado; el probado en la VM es el compilado desde Linux.
+- Siguiente: medir en Windows contra Bruno; actualizar las acciones que usan Node 20.
+
 ## 2026-12-17 — Probado instalado en Linux y en Windows 11
 - Hecho: `.deb` instalado y usado con xdotool; Windows 11 Enterprise de evaluacion en `dockur/windows`
   (disco en `/mnt/data/dev/winvm`, contenedor `firu-windows`, puertos 8006 y 3389 solo en localhost).

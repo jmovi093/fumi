@@ -41,7 +41,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Publicado por Tailscale para que Josue lo revise
 
 ## M7 — Escritorio y CI
-- [ ] CI en GitHub Actions: flujo escrito en `docs/ci`, falta activarlo (permiso `workflow`) y verlo pasar
+- [x] CI en GitHub Actions (fmt, clippy, pruebas; instalador de Windows a mano)
 - [x] App Tauri (verificada en Linux)
 - [x] Instalador de Windows generado
 - [x] Instalador probado en Windows 11 (VM) y paquete .deb probado en Linux
