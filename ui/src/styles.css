@@ -1512,3 +1512,43 @@ input[type='checkbox'] {
 .pane > .segments {
   mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
 }
+
+/* ---- ventana de escritorio sin marco ---- */
+.app.desktop {
+  border: 1px solid var(--border-strong);
+}
+.app.desktop .topbar {
+  min-height: 40px;
+  padding-right: 0;
+  user-select: none;
+}
+.app.desktop .topbar > * {
+  flex-shrink: 0;
+}
+.app.desktop .topbar .picker,
+.app.desktop .topbar .env-switch {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  margin-left: 4px;
+}
+.window-controls button {
+  width: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  border-radius: 0;
+}
+@media (hover: hover) {
+  .window-controls button:hover {
+    background: var(--hover, #8882);
+    color: var(--text);
+  }
+  .window-controls button.close:hover {
+    background: #e5484d;
+    color: #fff;
+  }
+}

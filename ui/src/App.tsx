@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Command as CommandIcon, FolderPlus, KeyRound, Layers, PanelLeft, ShieldCheck, ShieldOff, SunMoon, Unplug, X } from 'lucide-react';
+import { Command as CommandIcon, FolderOpen, FolderPlus, KeyRound, Layers, Minus, PanelLeft, ShieldCheck, ShieldOff, Square, SunMoon, Unplug, X, Copy } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, setToken } from './api';
 import { EnvDialog } from './components/EnvDialog';
@@ -12,6 +12,7 @@ import { Split } from './components/Split';
 import { ask, IconButton, Method, Picker, QuestionHost } from './components/ui';
 import { useNarrow } from './components/useNarrow';
 import { isDirty, report, useStore, type Tab } from './store';
+import { isDesktop, windowControls } from './desktop';
 import { toggleTheme } from './theme';
 
 const Logo = () => <img src="/favicon.svg" alt="" width={22} height={22} />;
@@ -87,6 +88,7 @@ function useShortcuts(openPalette: () => void) {
         action();
       };
       if (command && e.key.toLowerCase() === 'k') run(openPalette);
+      else if (command && e.key.toLowerCase() === 'o' && isDesktop()) run(windowControls.openFolder);
       // Con un dialogo abierto, los atajos de la peticion de atras no aplican.
       else if (document.querySelector('[role="dialog"]')) return;
       else if (command && e.key === 'Enter') run(() => void state.send(state.active));
@@ -141,6 +143,7 @@ function Shell() {
   const [environments, setEnvironments] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const narrow = useNarrow(760);
+  const desktop = isDesktop();
   const [openPalette] = useState(() => () => setPalette((open) => !open));
   useShortcuts(openPalette);
   useDiskChanges();
@@ -155,14 +158,14 @@ function Shell() {
   );
 
   return (
-    <div className="app">
-      <header className="topbar">
+    <div className={clsx('app', desktop && 'desktop')}>
+      <header className="topbar" data-tauri-drag-region>
         {narrow && (
           <IconButton label="Mostrar colección" pressed={drawer} onClick={() => setDrawer(!drawer)}>
             <PanelLeft size={17} />
           </IconButton>
         )}
-        <span className="brand">
+        <span className="brand" data-tauri-drag-region>
           <Logo />
           <strong>Firu</strong>
         </span>
@@ -172,7 +175,12 @@ function Shell() {
         <IconButton label="Nueva colección" onClick={() => void newCollection()}>
           <FolderPlus size={15} />
         </IconButton>
-        <span className="grow" />
+        {desktop && (
+          <IconButton label="Abrir carpeta (Ctrl O)" onClick={windowControls.openFolder}>
+            <FolderOpen size={15} />
+          </IconButton>
+        )}
+        <span className="grow" data-tauri-drag-region />
         <button type="button" className="search-button" onClick={openPalette}>
           <CommandIcon size={13} aria-hidden />
           <span>Buscar</span>
@@ -202,6 +210,7 @@ function Shell() {
         <IconButton label="Cambiar tema" onClick={toggleTheme}>
           <SunMoon size={16} />
         </IconButton>
+        {desktop && <WindowControls />}
       </header>
 
       {!workspace?.collections.length ? (
@@ -231,6 +240,29 @@ function Shell() {
       <Palette open={palette} onClose={() => setPalette(false)} onEnvironments={() => setEnvironments(true)} />
       <EnvDialog open={environments} onClose={() => setEnvironments(false)} />
       <QuestionHost />
+    </div>
+  );
+}
+
+function WindowControls() {
+  const [maximized, setMaximized] = useState(false);
+  useEffect(() => {
+    const sync = () => void windowControls.isMaximized().then(setMaximized);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+  return (
+    <div className="window-controls">
+      <button type="button" aria-label="Minimizar" onClick={windowControls.minimize}>
+        <Minus size={15} />
+      </button>
+      <button type="button" aria-label={maximized ? 'Restaurar' : 'Maximizar'} onClick={windowControls.toggleMaximize}>
+        {maximized ? <Copy size={13} /> : <Square size={12} />}
+      </button>
+      <button type="button" className="close" aria-label="Cerrar" onClick={windowControls.close}>
+        <X size={16} />
+      </button>
     </div>
   );
 }

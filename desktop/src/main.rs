@@ -6,7 +6,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use tauri::menu::{Menu, MenuItem, Submenu};
 use tauri::webview::DownloadEvent;
 use tauri::{App, AppHandle, Manager, Webview, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
@@ -49,6 +48,12 @@ fn start_server(root: PathBuf) -> Result<String, Box<dyn std::error::Error>> {
     let router = tauri::async_runtime::block_on(async { firu_server::app(config, address) })?;
     tauri::async_runtime::spawn(firu_server::serve(listener, router));
     Ok(format!("http://{address}/#token={token}"))
+}
+
+/// Lo llama la interfaz (boton o Ctrl+O): ya no hay menu nativo.
+#[tauri::command]
+fn open_folder(app: AppHandle) {
+    choose_folder(&app);
 }
 
 fn choose_folder(app: &AppHandle) {
@@ -127,17 +132,11 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     let url = start_server(workspace(&handle)?)?;
 
-    let open = MenuItem::with_id(app, "open", "Abrir carpeta...", true, Some("CmdOrCtrl+O"))?;
-    let file = Submenu::with_items(app, "Archivo", true, &[&open])?;
-    app.set_menu(Menu::with_items(app, &[&file])?)?;
-    app.on_menu_event(|app, event| {
-        if event.id() == "open" {
-            choose_folder(app);
-        }
-    });
-
     WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.parse()?))
         .title("Firu")
+        // La interfaz dibuja su propia barra de titulo (ver ui/src/desktop.ts).
+        .decorations(false)
+        .initialization_script("window.__FIRU_DESKTOP__ = true;")
         .inner_size(1280.0, 820.0)
         .min_inner_size(420.0, 480.0)
         // En pantallas chicas la ventana no debe salirse ni tapar los botones de abajo.
@@ -151,6 +150,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![open_folder])
         .setup(setup)
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Firu");
