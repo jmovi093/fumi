@@ -2,7 +2,7 @@
 name = "fumi-desktop"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 
 # Fuera del workspace a proposito: Tauri arrastra cientos de crates y la
 # libreria de ventanas del sistema; el resto de Fumi no debe pagarlo.

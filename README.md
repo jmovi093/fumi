@@ -81,3 +81,7 @@ Fumi ejecuta peticiones y scripts en la máquina donde corre. Escucha solo en `1
 token y valida el header `Host`. No lo exponga a internet.
 
 Proyecto independiente, sin relación con Bruno.
+
+## Licencia
+
+Fumi es de codigo visible bajo la [PolyForm Noncommercial 1.0.0](LICENSE): puedes usarlo, estudiarlo y modificarlo para uso personal, educativo o de investigacion, pero no para fines comerciales (venderlo, ofrecerlo como servicio o usarlo dentro de un producto de pago) sin permiso del autor. No es una licencia de codigo abierto segun la OSI.
