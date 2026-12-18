@@ -522,6 +522,7 @@ name = "firu-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "dunce",
  "firu-core",
  "firu-lang",
  "firu-server",

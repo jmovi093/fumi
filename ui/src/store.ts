@@ -7,7 +7,7 @@ import type { RequestDoc, RunResult, Settings, Tree, TreeNode, VarMap, Workspace
 export type Tab =
   | { key: string; kind: 'request'; id: string; doc: RequestDoc; saved: RequestDoc; stale?: RequestDoc; result?: RunResult; running?: AbortController }
   | { key: string; kind: 'settings'; id: string; doc: Settings; saved: Settings; stale?: Settings }
-  | { key: string; kind: 'run'; id: string; results?: RunResult[]; running?: AbortController };
+  | { key: string; kind: 'run'; id: string; dataFile?: string; results?: RunResult[]; running?: AbortController };
 
 export type DocTab = Extract<Tab, { kind: 'request' | 'settings' }>;
 
@@ -40,7 +40,7 @@ interface State {
   save(key: string): Promise<void>;
   resolveStale(key: string, useDisk: boolean): void;
   send(key: string): Promise<void>;
-  runFolder(id: string): Promise<void>;
+  runFolder(id: string, dataFile?: string): Promise<void>;
   cancel(key: string): void;
   refreshVars(): Promise<void>;
   syncFromDisk(): Promise<void>;
@@ -234,20 +234,20 @@ export const useStore = create<State>((set, get) => {
       }
     },
 
-    async runFolder(id) {
+    async runFolder(id, dataFile = '') {
       const key = `run:${id}`;
       const existing = get().tabs.find((t) => t.key === key);
       if (existing?.kind === 'run' && existing.running) return get().activate(key);
       const { collection, environment, insecure } = get();
       const running = new AbortController();
-      add({ key, kind: 'run', id, running });
-      patch(key, () => ({ key, kind: 'run', id, running }));
+      add({ key, kind: 'run', id, dataFile, running });
+      patch(key, () => ({ key, kind: 'run', id, dataFile, running }));
       try {
-        const results = await api.runFolder(collection, id, { environment: environment || null, insecure }, running.signal);
-        patch(key, () => ({ key, kind: 'run', id, results }));
+        const results = await api.runFolder(collection, id, { environment: environment || null, insecure, data_file: dataFile || undefined }, running.signal);
+        patch(key, () => ({ key, kind: 'run', id, dataFile, results }));
         void get().refreshVars();
       } catch (error) {
-        patch(key, () => ({ key, kind: 'run', id }));
+        patch(key, () => ({ key, kind: 'run', id, dataFile }));
         report(error);
       }
     },

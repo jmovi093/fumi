@@ -46,14 +46,17 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Instalador de Windows generado
 - [x] Instalador probado en Windows 11 (VM) y paquete .deb probado en Linux
 
+## M8 — Cierre del MVP
+- [x] Ventana de escritorio sin marco, con barra propia
+- [x] Generar codigo (11 lenguajes) en interfaz, CLI y MCP
+- [x] Historial de respuestas con comparacion
+- [x] Iteraciones con datos JSON (`datos/*.json`), editor de tabla
+- [x] Servidor MCP por stdio (`firu mcp`)
+
 ## Despues del MVP
-- Runner de carpeta con vista de resultados en la UI, iteraciones con CSV/JSON
 - Auth: OAuth2, Digest, AWS SigV4, NTLM
 - Importar Postman, OpenAPI, Insomnia, cURL
-- Generar codigo (curl, fetch, reqwest)
 - Cookies, proxy, certificados de cliente
-- Historial de respuestas y comparacion
 - GraphQL con esquema, WebSocket, gRPC
 - Formato OpenCollection (YAML) de las versiones nuevas de Bruno
-- Servidor MCP para que un agente maneje Firu directamente
 - TUI con `ratatui`

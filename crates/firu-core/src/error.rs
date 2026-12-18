@@ -20,6 +20,8 @@ pub enum Error {
     AlreadyExists(String),
     #[error("no existe: {0}")]
     NotFound(String),
+    #[error("{0}")]
+    Invalid(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

@@ -6,10 +6,11 @@ import { formatSize, formatTime, statusTone } from '../lib/format';
 import type { Tab } from '../store';
 import type { Check, RunResult } from '../types';
 import { CodeEditor, type Language } from './CodeEditor';
+import { HistoryView } from './HistoryView';
 import { IconButton, Segments } from './ui';
 
 type RequestTab = Extract<Tab, { kind: 'request' }>;
-type View = 'body' | 'headers' | 'tests' | 'sent';
+type View = 'body' | 'headers' | 'tests' | 'sent' | 'history';
 
 export async function copy(text: string) {
   try {
@@ -121,6 +122,7 @@ export function ResponsePane({ tab }: { tab: RequestTab }) {
           { value: 'headers', label: 'Headers', count: response?.headers.length },
           { value: 'tests', label: 'Pruebas', count: failed || checks.length, tone: failed ? 'bad' : 'ok' },
           { value: 'sent', label: 'Enviado' },
+          { value: 'history', label: 'Historial' },
         ]}
       />
       <div className="pane-body" data-fill={view === 'body' || undefined}>
@@ -134,6 +136,7 @@ export function ResponsePane({ tab }: { tab: RequestTab }) {
             {!checks.length && <p className="hint">Esta petición no tiene comprobaciones. Agrégalas en Assert o Tests.</p>}
           </>
         )}
+        {view === 'history' && <HistoryView id={tab.id} current={result} />}
         {view === 'sent' && (
           <>
             {result.request ? (

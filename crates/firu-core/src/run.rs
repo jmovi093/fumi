@@ -96,6 +96,9 @@ pub struct RunResult {
     /// Variables usadas que no existen.
     pub missing: Vec<String>,
     pub skipped: bool,
+    /// Numero de iteracion (desde 1) cuando se ejecuta con datos.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub iteration: Option<usize>,
     #[serde(skip)]
     pub next_request: Option<Value>,
     #[serde(skip)]
@@ -123,6 +126,7 @@ impl RunResult {
             logs: Vec::new(),
             missing: Vec::new(),
             skipped: false,
+            iteration: None,
             next_request: None,
             stop: false,
         }
@@ -475,6 +479,17 @@ pub async fn run_many(
     ids: &[(String, String)],
     session: &mut Session,
     options: &RunOptions,
+    on_result: impl FnMut(&RunResult),
+) -> Result<Vec<RunResult>> {
+    run_batch(collection, ids, session, options, None, on_result).await
+}
+
+async fn run_batch(
+    collection: &Collection,
+    ids: &[(String, String)],
+    session: &mut Session,
+    options: &RunOptions,
+    iteration: Option<usize>,
     mut on_result: impl FnMut(&RunResult),
 ) -> Result<Vec<RunResult>> {
     // Tope contra bucles de setNextRequest.
@@ -482,7 +497,8 @@ pub async fn run_many(
     let mut results = Vec::new();
     let mut index = 0;
     while index < ids.len() && results.len() < MAX_STEPS {
-        let result = run_request(collection, &ids[index].0, None, session, options).await?;
+        let mut result = run_request(collection, &ids[index].0, None, session, options).await?;
+        result.iteration = iteration;
         on_result(&result);
         index += 1;
         match &result.next_request {
@@ -499,6 +515,75 @@ pub async fn run_many(
         results.push(result);
     }
     Ok(results)
+}
+
+/// Repite la ejecucion una vez por fila de datos. Las claves de la fila son variables
+/// (por encima del entorno) y `iteracion` trae el numero, desde 1.
+pub async fn run_iterations(
+    collection: &Collection,
+    ids: &[(String, String)],
+    rows: &[Vars],
+    session: &mut Session,
+    options: &RunOptions,
+    mut on_result: impl FnMut(&RunResult),
+) -> Result<Vec<RunResult>> {
+    let mut all = Vec::new();
+    for (i, row) in rows.iter().enumerate() {
+        let mut per_row = options.clone();
+        per_row.extra_env.extend(row.clone());
+        per_row.extra_env.insert("iteracion".into(), (i + 1).into());
+        all.extend(
+            run_batch(
+                collection,
+                ids,
+                session,
+                &per_row,
+                Some(i + 1),
+                &mut on_result,
+            )
+            .await?,
+        );
+    }
+    Ok(all)
+}
+
+/// La peticion tal como se enviaria, sin enviarla ni correr scripts (para generar codigo).
+pub fn prepare_only(
+    collection: &Collection,
+    id: &str,
+    draft: Option<&Request>,
+    session: &Session,
+    options: &RunOptions,
+) -> Result<(Prepared, Vec<String>)> {
+    let request = match draft {
+        Some(request) => request.clone(),
+        None => collection.request(id)?,
+    };
+    let levels = levels(collection, id)?;
+    let chain = Chain {
+        levels: &levels,
+        request: &request,
+    };
+    let mut process = collection.dotenv();
+    if options.system_env {
+        for (key, value) in std::env::vars() {
+            process.entry(key).or_insert(value);
+        }
+    }
+    let (file_collection, folder, request_vars) = chain.pre_vars();
+    let scopes = Scopes {
+        env: environment_vars(collection, session, options)?,
+        folder,
+        request: request_vars,
+        process,
+    };
+    let mut collection_vars = file_collection;
+    collection_vars.extend(session.collection_vars.clone());
+    let vars = scopes.merged(session, &collection_vars);
+    let mut missing = Vec::new();
+    let prepared = prepare::finish(&chain, prepare::draft(&chain), &vars, &mut missing)
+        .map_err(crate::Error::Invalid)?;
+    Ok((prepared, missing))
 }
 
 #[cfg(test)]

@@ -2,6 +2,12 @@
 
 Entrada mas reciente arriba.
 
+## 2026-12-18 — M8, cierre del MVP
+- Hecho: ventana sin marco; generar codigo; historial de respuestas con comparacion; iteraciones con datos JSON; `firu mcp`.
+- Verificado: `scripts/check.sh` limpio; prueba en navegador (codigo, historial, editor de datos, ejecucion de 3 iteraciones: 69/69); MCP probado por stdin con las 10 herramientas y rechazo de rutas fuera de la carpeta; ventana sin marco probada en Xvfb (cerrar funciona).
+- Sin verificar: minimizar/maximizar/arrastrar (sin gestor de ventanas en la pantalla virtual); instalador de Windows con esta version.
+- Siguiente: regenerar instaladores; proxy, certificados de cliente y panel de cookies; importar Postman/cURL en bloque; mas tipos de auth.
+
 ## 2026-12-17 — CI activo
 - Verificado: pruebas en verde en GitHub y trabajo `windows` (MSVC, 22 min) con artefacto `firu-windows`.
 - Sin probar: ese instalador MSVC no se ha ejecutado; el probado en la VM es el compilado desde Linux.

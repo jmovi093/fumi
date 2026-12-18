@@ -11,7 +11,8 @@ serde.workspace = true
 serde_json.workspace = true
 firu-server = { path = "../firu-server" }
 clap = { version = "4.6.10", features = ["derive", "env"] }
-tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "io-std", "io-util"] }
+dunce = "1.0.5"
 
 [[bin]]
 name = "firu"

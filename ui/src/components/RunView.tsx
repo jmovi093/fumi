@@ -1,12 +1,21 @@
-import { CircleCheck, CircleX, Loader2, Play, Square } from 'lucide-react';
+import { CircleCheck, CircleX, Loader2, Pencil, Play, Plus, Square } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { api } from '../api';
 import { formatTime, plural, statusTone } from '../lib/format';
-import { useStore, type Tab } from '../store';
+import { report, useStore, type Tab } from '../store';
+import { DataEditor } from './DataEditor';
 import { Checks } from './ResponsePane';
+import { Picker } from './ui';
 
 type RunTab = Extract<Tab, { kind: 'run' }>;
 
 export function RunView({ tab }: { tab: RunTab }) {
-  const { runFolder, cancel, openRequest } = useStore();
+  const { runFolder, cancel, openRequest, collection } = useStore();
+  const [files, setFiles] = useState<string[]>([]);
+  const [dataFile, setDataFile] = useState(tab.dataFile ?? '');
+  const [editing, setEditing] = useState<string | null>(null);
+  const refreshFiles = () => void api.dataFiles(collection).then(setFiles).catch(report);
+  useEffect(refreshFiles, [collection]);
   const collectionName = useStore((s) => s.tree?.name);
   const results = tab.results ?? [];
   const passed = results.filter((r) => r.passed).length;
@@ -32,12 +41,34 @@ export function RunView({ tab }: { tab: RunTab }) {
             Cancelar
           </button>
         ) : (
-          <button type="button" className="btn btn-primary" onClick={() => void runFolder(tab.id)}>
-            <Play size={14} />
-            Ejecutar de nuevo
-          </button>
+          <div className="run-controls">
+            <Picker
+              label="Datos para las iteraciones"
+              value={dataFile}
+              options={[{ value: '', label: 'Sin datos (una vez)' }, ...files.map((f) => ({ value: f, label: `datos/${f}.json` }))]}
+              onChange={setDataFile}
+            />
+            {dataFile ? (
+              <button type="button" className="icon-btn" aria-label="Editar los datos" onClick={() => setEditing(dataFile)}>
+                <Pencil size={15} />
+              </button>
+            ) : null}
+            <button type="button" className="icon-btn" aria-label="Crear un archivo de datos" onClick={() => setEditing('')}>
+              <Plus size={15} />
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => void runFolder(tab.id, dataFile)}>
+              <Play size={14} />
+              {tab.results ? 'Ejecutar de nuevo' : 'Ejecutar'}
+            </button>
+          </div>
         )}
       </header>
+      <DataEditor
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        name={editing ?? ''}
+        onSaved={(name) => (refreshFiles(), setDataFile(name))}
+      />
       <div className="pane-body">
         {tab.running && (
           <p className="hint">
@@ -46,7 +77,13 @@ export function RunView({ tab }: { tab: RunTab }) {
         )}
         <ul className="run-list">
           {results.map((r, i) => (
-            <li key={i} data-passed={r.passed}>
+            <Fragment key={i}>
+              {r.iteration !== undefined && r.iteration !== results[i - 1]?.iteration && (
+                <li className="run-iteration" aria-hidden>
+                  Iteración {r.iteration}
+                </li>
+              )}
+            <li data-passed={r.passed}>
               <div className="run-row">
                 {r.passed ? <CircleCheck size={16} aria-label="Correcta" /> : <CircleX size={16} aria-label="Fallida" />}
                 <button type="button" className="link" onClick={() => void openRequest(r.id)}>
@@ -73,6 +110,7 @@ export function RunView({ tab }: { tab: RunTab }) {
                 </div>
               )}
             </li>
+            </Fragment>
           ))}
         </ul>
       </div>

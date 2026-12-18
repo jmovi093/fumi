@@ -48,6 +48,13 @@ CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
   cargo build --release --target x86_64-pc-windows-gnu -p firu-cli
 ```
 
+## Más herramientas
+
+- **Generar código**: botón `</>` en la petición (o `firu code <petición> --lang python`). cURL, PowerShell, HTTPie, fetch, axios, Python, Rust, Go, PHP, C# y Java.
+- **Historial de respuestas**: pestaña Historial junto a la respuesta; guarda las últimas 20 y compara con la actual.
+- **Iteraciones**: ejecuta una carpeta una vez por fila de un archivo `datos/*.json` (lista de objetos). Se edita como tabla en la interfaz. `firu run --data usuarios`.
+- **Servidor MCP**: `firu mcp <carpeta>`; ver [docs/MCP.md](docs/MCP.md).
+
 ## Escritorio
 
 `desktop/` convierte la interfaz en una aplicación con instalador. Ver [desktop/README.md](desktop/README.md).

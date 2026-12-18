@@ -1,10 +1,11 @@
-import { Braces, Loader2, Save, Send, Square } from 'lucide-react';
+import { Braces, Code2, Loader2, Save, Send, Square } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { fromCurl, looksLikeCurl } from '../lib/curl';
 import { withQuery, withUrl } from '../lib/url';
 import { isDirty, useStore, type Tab } from '../store';
 import type { Common, RequestDoc } from '../types';
+import { CodeDialog } from './CodeDialog';
 import { CodeEditor } from './CodeEditor';
 import { AuthEditor, DocsEditor, ScriptEditor, VarsEditor } from './Fields';
 import { KVTable } from './KVTable';
@@ -32,6 +33,7 @@ const active = (entries: { enabled: boolean }[]) => entries.filter((e) => e.enab
 export function RequestView({ tab }: { tab: RequestTab }) {
   const { edit, save, send, cancel, vars } = useStore();
   const [section, setSection] = useState<Section>(() => (tab.doc.body_mode !== 'none' ? 'body' : 'params'));
+  const [codeOpen, setCodeOpen] = useState(false);
   const narrow = useNarrow(1100);
   const doc = tab.doc;
   const set = (change: Partial<RequestDoc>) => edit(tab.key, { ...doc, ...change });
@@ -136,10 +138,14 @@ export function RequestView({ tab }: { tab: RequestTab }) {
             <span>Enviar</span>
           </button>
         )}
+        <IconButton label="Generar código" onClick={() => setCodeOpen(true)}>
+          <Code2 size={16} />
+        </IconButton>
         <IconButton label="Guardar (Ctrl S)" className={isDirty(tab) ? 'save dirty' : 'save'} onClick={() => void save(tab.key)}>
           <Save size={16} />
         </IconButton>
       </form>
+      <CodeDialog open={codeOpen} onClose={() => setCodeOpen(false)} id={tab.id} doc={doc} />
       {tab.running && (
         <div className="progress" role="status">
           <Loader2 size={12} className="spin" />

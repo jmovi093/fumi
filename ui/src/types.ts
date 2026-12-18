@@ -118,4 +118,25 @@ export interface RunResult {
   body: string | null;
   body_base64: boolean;
   truncated: boolean;
+  iteration?: number;
 }
+
+export interface HistoryMeta {
+  at: number;
+  environment: string;
+  method: string;
+  url: string;
+  status: number;
+  total_ms: number;
+  size: number;
+}
+
+export interface HistoryEntry extends HistoryMeta {
+  request_headers: [string, string][];
+  status_text: string;
+  headers: [string, string][];
+  body: string | null;
+  truncated: boolean;
+}
+
+export type DataRow = Record<string, string | number | boolean | null>;

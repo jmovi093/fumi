@@ -13,7 +13,9 @@ use base64::Engine;
 use firu_core::collection::join_id;
 use firu_core::http::HttpOptions;
 use firu_core::run::{Overrides, environment_vars};
-use firu_core::{Collection, Node, RunOptions, RunResult, run_many, run_request, secrets};
+use firu_core::{
+    Collection, Node, RunOptions, RunResult, run_iterations, run_many, run_request, secrets,
+};
 use firu_lang::model::{Environment, Request, Settings};
 use futures_util::{Stream, StreamExt};
 use serde::{Deserialize, Serialize};
@@ -22,6 +24,7 @@ use tokio_stream::wrappers::BroadcastStream;
 
 use crate::error::ApiError;
 use crate::guard;
+use crate::history;
 use crate::state::SharedState;
 
 /// Cuerpos mas grandes se recortan antes de mandarlos al navegador.
@@ -55,6 +58,15 @@ pub fn router(state: SharedState) -> Router {
         .route("/run", post(run))
         .route("/run-folder", post(run_folder))
         .route("/events", get(events))
+        .route("/codegen", post(codegen))
+        .route("/codegen/languages", get(languages))
+        .route("/data", get(data_files))
+        .route(
+            "/data/file",
+            get(read_data).put(write_data).delete(delete_data),
+        )
+        .route("/history", get(history_list).delete(history_clear))
+        .route("/history/entry", get(history_entry))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             guard::token,
@@ -347,6 +359,9 @@ struct RunBody {
     draft: Option<Request>,
     insecure: bool,
     timeout_ms: Option<u64>,
+    /// Archivo de `datos/` para repetir la ejecucion por cada fila.
+    data_file: Option<String>,
+    lang: Option<String>,
 }
 
 impl RunBody {
@@ -423,7 +438,16 @@ async fn run(
     )
     .await?;
     shared.lock().await.merge(&before, session);
-    Ok(Json(view(result)))
+    let shown = view(result);
+    remember(&collection, &t.id, body.environment.as_deref(), &shown);
+    Ok(Json(shown))
+}
+
+/// Guarda la respuesta en el historial. Es secundario: nunca falla la peticion.
+fn remember(collection: &Collection, id: &str, environment: Option<&str>, shown: &RunView) {
+    if let Ok(value) = serde_json::to_value(shown) {
+        history::record(collection.root(), id, environment.unwrap_or(""), &value);
+    }
 }
 
 async fn run_folder(
@@ -436,9 +460,28 @@ async fn run_folder(
     let shared = state.session(&collection).await;
     let before = shared.lock().await.clone();
     let mut session = before.clone();
-    let results = run_many(&collection, &ids, &mut session, &body.options(), |_| {}).await?;
+    let options = body.options();
+    let results = match body.data_file.as_deref().filter(|d| !d.is_empty()) {
+        Some(data) => {
+            let rows = collection.read_data(data)?;
+            if rows.is_empty() {
+                return Err(ApiError::bad("el archivo de datos no tiene filas"));
+            }
+            run_iterations(&collection, &ids, &rows, &mut session, &options, |_| {}).await?
+        }
+        None => run_many(&collection, &ids, &mut session, &options, |_| {}).await?,
+    };
     shared.lock().await.merge(&before, session);
-    Ok(Json(results.into_iter().map(view).collect()))
+    let shown: Vec<RunView> = results.into_iter().map(view).collect();
+    for item in &shown {
+        remember(
+            &collection,
+            &item.result.id,
+            body.environment.as_deref(),
+            item,
+        );
+    }
+    Ok(Json(shown))
 }
 
 /// (id, nombre) de las peticiones debajo de una carpeta.
@@ -469,4 +512,109 @@ async fn events(
         Ok(event.unwrap_or_default())
     });
     Sse::new(stream).keep_alive(KeepAlive::default())
+}
+
+async fn languages() -> Json<Value> {
+    Json(json!(
+        firu_core::codegen::LANGUAGES
+            .iter()
+            .map(|(id, name)| json!({ "id": id, "name": name }))
+            .collect::<Vec<_>>()
+    ))
+}
+
+async fn codegen(
+    State(state): State<SharedState>,
+    Query(t): Query<Target>,
+    Json(body): Json<RunBody>,
+) -> Reply<Value> {
+    let collection = state.collection(&t.c)?;
+    let shared = state.session(&collection).await;
+    let session = shared.lock().await.clone();
+    let (prepared, missing) = firu_core::prepare_only(
+        &collection,
+        &t.id,
+        body.draft.as_ref(),
+        &session,
+        &body.options(),
+    )?;
+    let language = body.lang.as_deref().unwrap_or("curl");
+    let code = firu_core::codegen::generate(language, &prepared).map_err(ApiError::bad)?;
+    Ok(Json(json!({ "code": code, "missing": missing })))
+}
+
+async fn data_files(
+    State(state): State<SharedState>,
+    Query(t): Query<Target>,
+) -> Reply<Vec<String>> {
+    Ok(Json(state.collection(&t.c)?.data_files()?))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct DataTarget {
+    c: String,
+    name: String,
+}
+
+async fn read_data(
+    State(state): State<SharedState>,
+    Query(t): Query<DataTarget>,
+) -> Reply<Vec<firu_core::vars::Vars>> {
+    Ok(Json(state.collection(&t.c)?.read_data(&t.name)?))
+}
+
+async fn write_data(
+    State(state): State<SharedState>,
+    Query(t): Query<DataTarget>,
+    Json(rows): Json<Vec<firu_core::vars::Vars>>,
+) -> Reply<Value> {
+    state.collection(&t.c)?.save_data(&t.name, &rows)?;
+    Ok(Json(json!({})))
+}
+
+async fn delete_data(
+    State(state): State<SharedState>,
+    Query(t): Query<DataTarget>,
+) -> Reply<Value> {
+    state.collection(&t.c)?.delete_data(&t.name)?;
+    Ok(Json(json!({})))
+}
+
+async fn history_list(
+    State(state): State<SharedState>,
+    Query(t): Query<Target>,
+) -> Reply<Vec<history::Meta>> {
+    let collection = state.collection(&t.c)?;
+    collection.resolve(&t.id)?;
+    Ok(Json(history::list(collection.root(), &t.id)))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct EntryTarget {
+    c: String,
+    id: String,
+    at: u64,
+}
+
+async fn history_entry(
+    State(state): State<SharedState>,
+    Query(t): Query<EntryTarget>,
+) -> Reply<history::Entry> {
+    let collection = state.collection(&t.c)?;
+    history::get(collection.root(), &t.id, t.at)
+        .map(Json)
+        .ok_or_else(|| {
+            ApiError(
+                axum::http::StatusCode::NOT_FOUND,
+                "esa respuesta ya no esta en el historial".into(),
+            )
+        })
+}
+
+async fn history_clear(State(state): State<SharedState>, Query(t): Query<Target>) -> Reply<Value> {
+    let collection = state.collection(&t.c)?;
+    history::clear(collection.root(), &t.id);
+    Ok(Json(json!({})))
 }

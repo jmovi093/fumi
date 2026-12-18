@@ -1,4 +1,4 @@
-import type { CollectionInfo, EnvView, RequestDoc, RunResult, Settings, Tree, VarMap, Workspace } from './types';
+import type { CollectionInfo, DataRow, HistoryEntry, HistoryMeta, EnvView, RequestDoc, RunResult, Settings, Tree, VarMap, Workspace } from './types';
 
 const TOKEN_KEY = 'firu.token';
 
@@ -59,6 +59,8 @@ export interface RunInput {
   environment: string | null;
   draft?: RequestDoc;
   insecure?: boolean;
+  data_file?: string;
+  lang?: string;
 }
 
 export const api = {
@@ -82,5 +84,14 @@ export const api = {
   run: (c: string, id: string, input: RunInput, signal: AbortSignal) => call<RunResult>('POST', '/run', { c, id }, input, signal),
   runFolder: (c: string, id: string, input: RunInput, signal: AbortSignal) =>
     call<RunResult[]>('POST', '/run-folder', { c, id }, input, signal),
+  languages: () => call<{ id: string; name: string }[]>('GET', '/codegen/languages'),
+  codegen: (c: string, id: string, input: RunInput) => call<{ code: string; missing: string[] }>('POST', '/codegen', { c, id }, input),
+  dataFiles: (c: string) => call<string[]>('GET', '/data', { c }),
+  readData: (c: string, name: string) => call<DataRow[]>('GET', '/data/file', { c, name }),
+  saveData: (c: string, name: string, rows: DataRow[]) => call('PUT', '/data/file', { c, name }, rows),
+  removeData: (c: string, name: string) => call('DELETE', '/data/file', { c, name }),
+  history: (c: string, id: string) => call<HistoryMeta[]>('GET', '/history', { c, id }),
+  historyEntry: (c: string, id: string, at: number) => call<HistoryEntry>('GET', '/history/entry', { c, id, at: String(at) }),
+  clearHistory: (c: string, id: string) => call('DELETE', '/history', { c, id }),
   events: () => new EventSource(`/api/events?token=${encodeURIComponent(token)}`),
 };

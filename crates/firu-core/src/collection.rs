@@ -174,7 +174,8 @@ impl Collection {
             let id = join_id(folder, &name);
             let kind = entry.file_type().at(&dir)?;
             if kind.is_dir() {
-                if folder.is_empty() && name == "environments" {
+                // `datos` guarda archivos JSON para las iteraciones, no peticiones.
+                if folder.is_empty() && (name == "environments" || name == "datos") {
                     continue;
                 }
                 let settings = self.settings(&id).unwrap_or_default();
