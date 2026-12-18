@@ -12,6 +12,7 @@ pub mod prepare;
 pub mod run;
 pub mod script;
 pub mod secrets;
+pub mod update;
 pub mod vars;
 
 pub use collection::{Collection, Node, NodeKind};

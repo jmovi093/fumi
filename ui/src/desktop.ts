@@ -14,5 +14,6 @@ export const windowControls = {
   toggleMaximize: () => call('plugin:window|toggle_maximize', { label: label() }),
   close: () => call('plugin:window|close', { label: label() }),
   openFolder: () => call('open_folder'),
+  openRelease: (url: string) => call('open_release', { url }),
   isMaximized: async (): Promise<boolean> => Boolean(await internals()?.invoke('plugin:window|is_maximized', { label: label() }).catch(() => false)),
 };

@@ -58,3 +58,6 @@ Entrada mas reciente arriba.
 ## 2026-12-17 — Arranque
 - Hecho: investigacion del formato y la semantica, toolchain, documentos base (M0).
 - Siguiente: M1, `fumi-lang`.
+
+## Aviso de version nueva
+`fumi-core::update` consulta la ultima release publica de GitHub (jmovi093/fumi). Ruta `/api/update` (cache 6 h), banner `UpdateBanner` en la UI (una vez por version, descartable) y `fumi update` en el CLI. Solo avisa: el escritorio abre la pagina de la release. Las releases las publica `.github/workflows/release.yml` al subir una etiqueta `vX.Y.Z` (instalador Windows, .deb y binario Linux). Pendiente: auto-instalacion firmada con el plugin updater de Tauri.

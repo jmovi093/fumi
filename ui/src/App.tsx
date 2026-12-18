@@ -9,6 +9,7 @@ import { RunView } from './components/RunView';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
 import { Split } from './components/Split';
+import { UpdateBanner } from './components/UpdateBanner';
 import { ask, IconButton, Method, Picker, QuestionHost } from './components/ui';
 import { useNarrow } from './components/useNarrow';
 import { isDirty, report, useStore, type Tab } from './store';
@@ -220,6 +221,7 @@ function Shell() {
         </IconButton>
         {desktop && <WindowControls />}
       </header>
+      <UpdateBanner />
 
       {!workspace?.collections.length ? (
         <div className="gate">

@@ -67,6 +67,15 @@ export interface Workspace {
   version: string;
 }
 
+export interface UpdateInfo {
+  current: string;
+  latest?: string;
+  available: boolean;
+  url?: string;
+  notes?: string;
+  error?: string;
+}
+
 export interface Tree {
   name: string;
   tree: TreeNode[];

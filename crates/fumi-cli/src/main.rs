@@ -26,6 +26,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Dice si hay una version nueva de Fumi.
+    Update,
     /// Ejecuta peticiones o carpetas. Sale con 1 si algo falla.
     Run(RunArgs),
     /// Muestra el arbol y los entornos de una coleccion.
@@ -172,6 +174,21 @@ async fn dispatch(command: Command) -> Result<ExitCode, Box<dyn std::error::Erro
             allow_host,
             token,
         } => serve(&dir, host, port, allow_host, token).await,
+        Command::Update => {
+            let current = env!("CARGO_PKG_VERSION");
+            match fumi_core::update::check(current).await {
+                Ok(Some(info)) if info.available => {
+                    println!(
+                        "Hay una version nueva: {} (tienes {})",
+                        info.latest, info.current
+                    );
+                    println!("{}", info.url);
+                }
+                Ok(_) => println!("Fumi {current} esta al dia."),
+                Err(error) => return Err(format!("no se pudo consultar: {error}").into()),
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Code {
             request,
             collection,

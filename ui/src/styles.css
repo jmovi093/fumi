@@ -1692,3 +1692,24 @@ input[type='checkbox'] {
   justify-content: flex-end;
   gap: 8px;
 }
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-side));
+  border-bottom: 1px solid var(--border);
+}
+.update-banner a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.update-banner a:hover {
+  text-decoration: underline;
+}
+.update-banner .icon-btn {
+  margin-left: auto;
+}

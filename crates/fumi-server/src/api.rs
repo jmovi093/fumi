@@ -58,6 +58,7 @@ pub fn router(state: SharedState) -> Router {
         .route("/run", post(run))
         .route("/run-folder", post(run_folder))
         .route("/events", get(events))
+        .route("/update", get(update_check))
         .route("/codegen", post(codegen))
         .route("/codegen/languages", get(languages))
         .route("/data", get(data_files))
@@ -617,4 +618,32 @@ async fn history_clear(State(state): State<SharedState>, Query(t): Query<Target>
     let collection = state.collection(&t.c)?;
     history::clear(collection.root(), &t.id);
     Ok(Json(json!({})))
+}
+
+/// Version nueva disponible. Se cachea 6 horas para no golpear a GitHub y
+/// si falla la consulta se devuelve el error en vez de afirmar "al dia".
+async fn update_check() -> Json<Value> {
+    use std::sync::Mutex;
+    use std::time::Instant;
+    static CACHE: Mutex<Option<(Instant, Value)>> = Mutex::new(None);
+    const TTL: Duration = Duration::from_secs(6 * 3600);
+
+    if let Some((at, value)) = CACHE.lock().ok().and_then(|c| c.clone())
+        && at.elapsed() < TTL
+    {
+        return Json(value);
+    }
+    let current = env!("CARGO_PKG_VERSION");
+    let value = match fumi_core::update::check(current).await {
+        Ok(Some(info)) => json!(info),
+        Ok(None) => json!({ "current": current, "available": false }),
+        // El error no se cachea: el siguiente intento vuelve a consultar.
+        Err(error) => {
+            return Json(json!({ "current": current, "available": false, "error": error }));
+        }
+    };
+    if let Ok(mut cache) = CACHE.lock() {
+        *cache = Some((Instant::now(), value.clone()));
+    }
+    Json(value)
 }

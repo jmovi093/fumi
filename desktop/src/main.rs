@@ -60,6 +60,24 @@ fn open_folder(app: AppHandle) {
     choose_folder(&app);
 }
 
+/// Abre la pagina de la release en el navegador. Solo acepta enlaces del
+/// propio repo: la interfaz muestra texto de GitHub y no debe poder abrir
+/// cualquier cosa.
+#[tauri::command]
+fn open_release(url: String) {
+    if !url.starts_with("https://github.com/jmovi093/fumi/") {
+        return;
+    }
+    let (program, args): (&str, &[&str]) = if cfg!(target_os = "windows") {
+        ("explorer", &[])
+    } else if cfg!(target_os = "macos") {
+        ("open", &[])
+    } else {
+        ("xdg-open", &[])
+    };
+    let _ = std::process::Command::new(program).args(args).arg(url).spawn();
+}
+
 fn choose_folder(app: &AppHandle) {
     let handle = app.clone();
     app.dialog().file().pick_folder(move |folder| {
@@ -154,7 +172,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![open_folder])
+        .invoke_handler(tauri::generate_handler![open_folder, open_release])
         .setup(setup)
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Fumi");

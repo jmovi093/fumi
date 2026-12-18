@@ -1,4 +1,4 @@
-import type { CollectionInfo, DataRow, HistoryEntry, HistoryMeta, EnvView, RequestDoc, RunResult, Settings, Tree, VarMap, Workspace } from './types';
+import type { CollectionInfo, DataRow, HistoryEntry, HistoryMeta, EnvView, RequestDoc, RunResult, Settings, Tree, UpdateInfo, VarMap, Workspace } from './types';
 
 const TOKEN_KEY = 'fumi.token';
 
@@ -64,6 +64,7 @@ export interface RunInput {
 }
 
 export const api = {
+  update: () => call<UpdateInfo>('GET', '/update'),
   workspace: () => call<Workspace>('GET', '/workspace'),
   createCollection: (name: string) => call<CollectionInfo>('POST', '/collections', {}, { name }),
   tree: (c: string) => call<Tree>('GET', '/tree', { c }),
