@@ -1,6 +1,6 @@
 # 01 — Parser: `&str`, `String`, enums y `Option`
 
-Codigo: `crates/firu-lang/src/block.rs` y `dict.rs`.
+Codigo: `crates/fumi-lang/src/block.rs` y `dict.rs`.
 
 - **`&str` vs `String`.** `&str` es una vista prestada sobre texto que vive en otro lado; `String`
   es texto propio. `header()` devuelve `Option<(&str, char)>`: no copia el nombre, apunta dentro de

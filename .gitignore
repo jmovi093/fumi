@@ -5,4 +5,4 @@ desktop/target/
 desktop/gen/
 .env
 *.log
-/.firu/
+/.fumi/

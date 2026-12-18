@@ -1,7 +1,7 @@
 # Guia para agentes: configurar una coleccion sin abrir la interfaz
 
-Todo es texto. Despues de escribir, **siempre** correr `firu check <dir>` y, si hay API arriba,
-`firu run -C <dir> --env <entorno>`.
+Todo es texto. Despues de escribir, **siempre** correr `fumi check <dir>` y, si hay API arriba,
+`fumi run -C <dir> --env <entorno>`.
 
 ## Minimo
 ```

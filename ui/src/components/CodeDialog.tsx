@@ -6,7 +6,7 @@ import type { RequestDoc } from '../types';
 import { copy } from './ResponsePane';
 import { Modal, Picker } from './ui';
 
-const KEY = 'firu.codeLanguage';
+const KEY = 'fumi.codeLanguage';
 
 /** Codigo que hace la misma peticion en otro lenguaje, con las variables ya resueltas. */
 export function CodeDialog({ open, onClose, id, doc }: { open: boolean; onClose: () => void; id: string; doc: RequestDoc }) {

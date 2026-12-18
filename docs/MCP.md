@@ -1,6 +1,6 @@
-# Firu como servidor MCP
+# Fumi como servidor MCP
 
-`firu mcp [carpeta]` deja que un agente de IA (Claude Code, Claude Desktop, otro cliente MCP) maneje Firu:
+`fumi mcp [carpeta]` deja que un agente de IA (Claude Code, Claude Desktop, otro cliente MCP) maneje Fumi:
 listar colecciones, leer y escribir peticiones, ejecutarlas, generar codigo y preparar datos para iteraciones.
 Usa las mismas reglas que la interfaz y la CLI. Todo queda dentro de la carpeta indicada.
 
@@ -9,13 +9,13 @@ Usa las mismas reglas que la interfaz y la CLI. Todo queda dentro de la carpeta 
 Claude Code:
 
 ```bash
-claude mcp add firu -- firu mcp ~/Firu
+claude mcp add fumi -- fumi mcp ~/Fumi
 ```
 
 Cualquier cliente con archivo de configuracion:
 
 ```json
-{ "mcpServers": { "firu": { "command": "firu", "args": ["mcp", "/ruta/a/tus/colecciones"] } } }
+{ "mcpServers": { "fumi": { "command": "fumi", "args": ["mcp", "/ruta/a/tus/colecciones"] } } }
 ```
 
 ## Herramientas
@@ -46,4 +46,4 @@ Los cuerpos de respuesta se recortan a 20 000 caracteres.
 ```
 
 Cada objeto es una iteracion; `{{usuario}}`, `{{clave}}` e `{{iteracion}}` quedan disponibles en toda la peticion.
-En la CLI: `firu run --env publico --data usuarios Autenticacion`.
+En la CLI: `fumi run --env publico --data usuarios Autenticacion`.

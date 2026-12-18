@@ -14,11 +14,11 @@ interface Props {
 /** Dos paneles con separador arrastrable. El tamano se recuerda. */
 export function Split({ storage, initial, min = 0.2, max = 0.8, first, second, className = '', vertical }: Props) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
-  const [ratio, setRatio] = useState(() => clamp(Number(localStorage.getItem(`firu.${storage}`)) || initial));
+  const [ratio, setRatio] = useState(() => clamp(Number(localStorage.getItem(`fumi.${storage}`)) || initial));
   const box = useRef<HTMLDivElement>(null);
   const set = (next: number) => {
     setRatio(clamp(next));
-    localStorage.setItem(`firu.${storage}`, String(clamp(next)));
+    localStorage.setItem(`fumi.${storage}`, String(clamp(next)));
   };
 
   return (

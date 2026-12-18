@@ -7,17 +7,17 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Investigar formato `.bru` y semantica de ejecucion desde el codigo oficial
 - [x] Estructura del repo y documentos de seguimiento
 
-## M1 — `firu-lang`: leer y escribir `.bru`
+## M1 — `fumi-lang`: leer y escribir `.bru`
 - [x] Parser de bloques sin perdidas
 - [x] Modelo tipado: peticion, carpeta, coleccion, entorno
 - [x] Escritor que solo reescribe lo que cambio
 - [x] Pruebas de compatibilidad contra `@usebruno/lang`
 
-## M2 — `firu-core` + CLI
+## M2 — `fumi-core` + CLI
 - [x] Cargar coleccion (bruno.json, carpetas, entornos, .env)
 - [x] Variables con la precedencia de Bruno y variables dinamicas
 - [x] Ejecutar HTTP: params, headers, cuerpos, auth heredada
-- [x] `firu ls`, `firu run`, `firu check`
+- [x] `fumi ls`, `fumi run`, `fumi check`
 
 ## M3 — Scripts y pruebas
 - [x] QuickJS aislado con `req`, `res`, `bru`
@@ -51,7 +51,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado.
 - [x] Generar codigo (11 lenguajes) en interfaz, CLI y MCP
 - [x] Historial de respuestas con comparacion
 - [x] Iteraciones con datos JSON (`datos/*.json`), editor de tabla
-- [x] Servidor MCP por stdio (`firu mcp`)
+- [x] Servidor MCP por stdio (`fumi mcp`)
 
 ## Despues del MVP
 - Auth: OAuth2, Digest, AWS SigV4, NTLM

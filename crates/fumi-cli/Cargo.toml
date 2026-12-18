@@ -1,0 +1,19 @@
+[package]
+name = "fumi-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fumi-core = { path = "../fumi-core" }
+fumi-lang = { path = "../fumi-lang" }
+serde.workspace = true
+serde_json.workspace = true
+fumi-server = { path = "../fumi-server" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "io-std", "io-util"] }
+dunce = "1.0.5"
+
+[[bin]]
+name = "fumi"
+path = "src/main.rs"

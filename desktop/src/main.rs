@@ -1,4 +1,4 @@
-//! Envoltorio de escritorio: levanta el mismo servidor de `firu serve` en un
+//! Envoltorio de escritorio: levanta el mismo servidor de `fumi serve` en un
 //! puerto libre de localhost y lo muestra en una ventana. No hay logica propia.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -15,7 +15,7 @@ fn memory(app: &AppHandle) -> Option<PathBuf> {
     Some(app.path().app_config_dir().ok()?.join("carpeta"))
 }
 
-/// Orden: argumento de la linea de comandos, ultima abierta, Documentos/Firu (o ~/Firu).
+/// Orden: argumento de la linea de comandos, ultima abierta, Documentos/Fumi (o ~/Fumi).
 fn workspace(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(arg) = std::env::args_os().nth(1) {
         return Ok(PathBuf::from(arg));
@@ -29,7 +29,11 @@ fn workspace(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
         .path()
         .document_dir()
         .or_else(|_| app.path().home_dir())?;
-    let dir = base.join("Firu");
+    // Antes la carpeta se llamaba Firu: si existe y la nueva no, se sigue usando.
+    let dir = [base.join("Fumi"), base.join("Firu")]
+        .into_iter()
+        .find(|d| d.is_dir())
+        .unwrap_or_else(|| base.join("Fumi"));
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -38,15 +42,15 @@ fn start_server(root: PathBuf) -> Result<String, Box<dyn std::error::Error>> {
     // Puerto 0: el sistema asigna uno libre. El token es nuevo en cada arranque.
     let listener = tauri::async_runtime::block_on(tokio::net::TcpListener::bind("127.0.0.1:0"))?;
     let address = listener.local_addr()?;
-    let token = firu_server::random_token();
-    let config = firu_server::Config {
+    let token = fumi_server::random_token();
+    let config = fumi_server::Config {
         root,
         token: token.clone(),
         allowed_hosts: Vec::new(),
     };
     // `app` arranca el vigilante de archivos, que necesita el runtime activo.
-    let router = tauri::async_runtime::block_on(async { firu_server::app(config, address) })?;
-    tauri::async_runtime::spawn(firu_server::serve(listener, router));
+    let router = tauri::async_runtime::block_on(async { fumi_server::app(config, address) })?;
+    tauri::async_runtime::spawn(fumi_server::serve(listener, router));
     Ok(format!("http://{address}/#token={token}"))
 }
 
@@ -133,10 +137,10 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let url = start_server(workspace(&handle)?)?;
 
     WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.parse()?))
-        .title("Firu")
+        .title("Fumi")
         // La interfaz dibuja su propia barra de titulo (ver ui/src/desktop.ts).
         .decorations(false)
-        .initialization_script("window.__FIRU_DESKTOP__ = true;")
+        .initialization_script("window.__FUMI_DESKTOP__ = true;")
         .inner_size(1280.0, 820.0)
         .min_inner_size(420.0, 480.0)
         // En pantallas chicas la ventana no debe salirse ni tapar los botones de abajo.
@@ -153,5 +157,5 @@ fn main() {
         .invoke_handler(tauri::generate_handler![open_folder])
         .setup(setup)
         .run(tauri::generate_context!())
-        .expect("no se pudo iniciar Firu");
+        .expect("no se pudo iniciar Fumi");
 }

@@ -1,4 +1,4 @@
-// Tiempos de interfaz: clic hasta ver el resultado. Uso: ui.mjs bruno|firu N CORRIDAS
+// Tiempos de interfaz: clic hasta ver el resultado. Uso: ui.mjs bruno|fumi N CORRIDAS
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { rmSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -32,7 +32,7 @@ for (let run = 0; run < Number(runs); run++) {
     mkdirSync(`${ws}/cfg`, { recursive: true });
     execFileSync('cp', ['-r', '/mnt/data/dev/bench/col/c10', `${ws}/a`]);
     execFileSync('cp', ['-r', `/mnt/data/dev/bench/col/c${n}`, `${ws}/b`]);
-    proc = spawn('/mnt/data/dev/bench/firu-new', ['serve', ws, '--port', '4695', '--token', 'bench-0123456789abcdef'], { detached: true, stdio: 'ignore', env: { ...process.env, FIRU_CONFIG_DIR: `${ws}/cfg` } });
+    proc = spawn('/mnt/data/dev/bench/fumi-new', ['serve', ws, '--port', '4695', '--token', 'bench-0123456789abcdef'], { detached: true, stdio: 'ignore', env: { ...process.env, FUMI_CONFIG_DIR: `${ws}/cfg` } });
     await sleep(500);
     browser = await chromium.launch({ headless: false });
     page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

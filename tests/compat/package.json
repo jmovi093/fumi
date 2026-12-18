@@ -1,5 +1,5 @@
 {
-  "name": "firu-compat",
+  "name": "fumi-compat",
   "private": true,
   "type": "module",
   "scripts": { "test": "node compat.mjs" },

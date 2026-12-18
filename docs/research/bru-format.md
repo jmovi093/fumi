@@ -18,6 +18,6 @@ indentado no cierra nada. Esa regla permite separar bloques sin entender su cont
 - Anotaciones en la linea anterior: `@description('...')`, `@number`.
 - Multipart: `campo: @file(ruta)` y sufijo `@contentType(tipo)`.
 
-## Como lo trata Firu
+## Como lo trata Fumi
 Cada bloque guarda su texto original. Al guardar, solo se regenera el bloque cuyo contenido
 cambio; lo demas (incluidos bloques desconocidos) sale byte por byte igual.

@@ -14,8 +14,8 @@ export type DocTab = Extract<Tab, { kind: 'request' | 'settings' }>;
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export const isDirty = (tab: Tab) => tab.kind !== 'run' && !same(tab.doc, tab.saved);
 
-const remember = (key: string, value: string) => localStorage.setItem(`firu.${key}`, value);
-const recall = (key: string) => localStorage.getItem(`firu.${key}`);
+const remember = (key: string, value: string) => localStorage.setItem(`fumi.${key}`, value);
+const recall = (key: string) => localStorage.getItem(`fumi.${key}`);
 
 interface State {
   status: 'loading' | 'ready' | 'locked' | 'offline';

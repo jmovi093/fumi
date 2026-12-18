@@ -9,13 +9,13 @@ import type { TreeNode } from '../types';
 import { ActionMenu, ask, IconButton, Method, type Action } from './ui';
 
 const useOpenFolders = create<{ open: Record<string, boolean> }>(() => ({
-  open: JSON.parse(localStorage.getItem('firu.folders') ?? '{}') as Record<string, boolean>,
+  open: JSON.parse(localStorage.getItem('fumi.folders') ?? '{}') as Record<string, boolean>,
 }));
 
 function toggle(key: string, value: boolean) {
   const open = { ...useOpenFolders.getState().open, [key]: value };
   useOpenFolders.setState({ open });
-  localStorage.setItem('firu.folders', JSON.stringify(open));
+  localStorage.setItem('fumi.folders', JSON.stringify(open));
 }
 
 export async function newItem(parent: string, folder: boolean) {

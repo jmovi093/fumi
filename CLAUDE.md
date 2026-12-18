@@ -1,6 +1,6 @@
-# Firu — guia de trabajo para agentes
+# Fumi — guia de trabajo para agentes
 
-Firu es un cliente de API en Rust compatible con colecciones de Bruno (`.bru`).
+Fumi es un cliente de API en Rust compatible con colecciones de Bruno (`.bru`).
 Objetivo doble de Josue: aprender Rust y tener una pieza de portafolio.
 
 ## Antes de tocar nada
@@ -18,19 +18,19 @@ Objetivo doble de Josue: aprender Rust y tener una pieza de portafolio.
 ## Reglas
 - Sin emojis en ningun lado. Iconos: `lucide-react` o SVG propio.
 - UI: seguir `docs/DESIGN.md` (sale de las skills `emil-design-eng` y `apple-design`; releerlas para cambios grandes).
-- Nunca perder datos del usuario: guardar un `.bru` no puede borrar bloques que Firu no entiende.
+- Nunca perder datos del usuario: guardar un `.bru` no puede borrar bloques que Fumi no entiende.
 - Las colecciones reales de Josue (`~/htdocs-proyectos/bruno`) son solo lectura y no se copian al repo.
-- `firu-lang` no depende de red ni de async; `firu-core` no depende de HTTP-servidor ni UI.
+- `fumi-lang` no depende de red ni de async; `fumi-core` no depende de HTTP-servidor ni UI.
 - Los comentarios explican el porque. Josue esta aprendiendo: preferir Rust claro antes que ingenioso.
 - El servidor ejecuta peticiones y scripts: nunca exponerlo a internet (ver `docs/SECURITY.md`).
 
 ## Mapa
 | Ruta | Que es |
 |---|---|
-| `crates/firu-lang` | Parser y escritor `.bru`, sin perdidas |
-| `crates/firu-core` | Coleccion, variables, HTTP, scripts, aserciones |
-| `crates/firu-server` | API local + UI embebida |
-| `crates/firu-cli` | Binario `firu` |
+| `crates/fumi-lang` | Parser y escritor `.bru`, sin perdidas |
+| `crates/fumi-core` | Coleccion, variables, HTTP, scripts, aserciones |
+| `crates/fumi-server` | API local + UI embebida |
+| `crates/fumi-cli` | Binario `fumi` |
 | `ui/` | React + Vite |
 | `desktop/` | Envoltorio Tauri |
 | `examples/demo` | Coleccion de demostracion |

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Firu",
+  "productName": "Fumi",
   "version": "0.1.0",
-  "identifier": "com.josuemv.firu",
+  "identifier": "com.josuemv.fumi",
   "build": { "frontendDist": "ui-stub" },
   "app": { "windows": [], "security": { "csp": null } },
   "bundle": {

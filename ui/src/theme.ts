@@ -1,4 +1,4 @@
-const KEY = 'firu.theme';
+const KEY = 'fumi.theme';
 
 const system = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 

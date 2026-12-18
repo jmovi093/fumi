@@ -12,17 +12,17 @@ const root = join(import.meta.dirname, '..');
 const require = createRequire(process.env.PLAYWRIGHT_FROM ?? join(root, 'ui/package.json'));
 const { chromium } = require('playwright');
 
-const shots = process.argv[2] ?? join(tmpdir(), 'firu-shots');
+const shots = process.argv[2] ?? join(tmpdir(), 'fumi-shots');
 mkdirSync(shots, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), 'firu-e2e-'));
+const work = mkdtempSync(join(tmpdir(), 'fumi-e2e-'));
 const demo = join(work, 'Tienda demo');
 cpSync(join(root, 'examples/demo'), demo, { recursive: true });
 const envFile = join(demo, 'environments/local.bru');
 writeFileSync(envFile, readFileSync(envFile, 'utf8').replace('4477', '4491'));
 
-const bin = join(process.env.CARGO_TARGET_DIR ?? join(root, 'target'), 'debug/firu');
+const bin = join(process.env.CARGO_TARGET_DIR ?? join(root, 'target'), 'debug/fumi');
 const token = 'e2e-0123456789abcdef';
-const env = { ...process.env, FIRU_CONFIG_DIR: join(work, 'config') };
+const env = { ...process.env, FUMI_CONFIG_DIR: join(work, 'config') };
 const processes = [
   spawn(bin, ['demo', '--port', '4491'], { env, stdio: 'ignore' }),
   spawn(bin, ['serve', work, '--port', '4691', '--token', token], { env, stdio: 'ignore' }),

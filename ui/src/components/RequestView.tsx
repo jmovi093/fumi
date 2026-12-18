@@ -175,9 +175,9 @@ export function StaleBanner({ tabKey }: { tabKey: string }) {
 function formatJson(text: string): string | null {
   // Las variables sin comillas ({{n}}) no son JSON valido: se protegen mientras se ordena.
   const held: string[] = [];
-  const safe = text.replace(/(:\s*|\[\s*|,\s*)(\{\{[^{}]+\}\})/g, (_, before: string, variable: string) => `${before}"__firu${held.push(variable) - 1}__"`);
+  const safe = text.replace(/(:\s*|\[\s*|,\s*)(\{\{[^{}]+\}\})/g, (_, before: string, variable: string) => `${before}"__fumi${held.push(variable) - 1}__"`);
   try {
-    return JSON.stringify(JSON.parse(safe), null, 2).replace(/"__firu(\d+)__"/g, (_, i: string) => held[Number(i)]!);
+    return JSON.stringify(JSON.parse(safe), null, 2).replace(/"__fumi(\d+)__"/g, (_, i: string) => held[Number(i)]!);
   } catch {
     return null;
   }

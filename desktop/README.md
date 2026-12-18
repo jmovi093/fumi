@@ -1,7 +1,7 @@
-# Firu de escritorio
+# Fumi de escritorio
 
-Envoltorio Tauri: levanta el servidor de `firu serve` en un puerto libre de `127.0.0.1` y lo muestra
-en una ventana. Abre `Documentos/Firu` (o `~/Firu` si no hay carpeta de documentos), la última carpeta elegida (boton Abrir carpeta o Ctrl+O) o la que
+Envoltorio Tauri: levanta el servidor de `fumi serve` en un puerto libre de `127.0.0.1` y lo muestra
+en una ventana. Abre `Documentos/Fumi` (o `~/Fumi` si no hay carpeta de documentos), la última carpeta elegida (boton Abrir carpeta o Ctrl+O) o la que
 se pase como argumento.
 
 Antes de compilar, construir la interfaz (`cd ui && npm run build`).

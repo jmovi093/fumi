@@ -41,18 +41,18 @@ hay problemas de comas ni comillas, un agente lo genera sin esfuerzo, y la inter
 Los valores de la tabla se guardan como numero o booleano si lo parecen. `datos/` no aparece en el arbol de peticiones.
 
 ## 010 — Historial de respuestas fuera de la coleccion
-Las ultimas 20 respuestas por peticion viven en `~/.config/firu/history/`, con permisos 600, no en la
+Las ultimas 20 respuestas por peticion viven en `~/.config/fumi/history/`, con permisos 600, no en la
 carpeta de la coleccion: no ensucian git ni se comparten por Syncthing. Los headers `authorization`,
 `cookie`, `x-api-key` y `proxy-authorization` de la peticion se guardan como `***`. Cuerpos de mas de
 512 KB se recortan; los binarios no se guardan.
 
 ## 011 — Generar codigo desde la peticion ya preparada
-`firu_core::prepare_only` arma la peticion con herencia, variables y auth (sin enviarla ni correr
+`fumi_core::prepare_only` arma la peticion con herencia, variables y auth (sin enviarla ni correr
 scripts) y `codegen` la traduce: cURL, PowerShell, HTTPie, fetch, axios, Python, Rust, Go, PHP, C# y Java.
 Un solo lugar para CLI, interfaz y MCP. Limite: los scripts `pre-request` no se ejecutan, asi que lo que
 cambien en la peticion no aparece.
 
 ## 012 — MCP por stdio dentro del mismo binario
-`firu mcp <carpeta>` habla JSON-RPC por lineas (protocolo 2025-06-18) sobre stdin/stdout. Sin dependencias nuevas
+`fumi mcp <carpeta>` habla JSON-RPC por lineas (protocolo 2025-06-18) sobre stdin/stdout. Sin dependencias nuevas
 ni servicio de red: el agente lo lanza como proceso hijo. Se limita a la carpeta indicada (rutas con `..`
 se rechazan). Herramientas en `docs/MCP.md`.

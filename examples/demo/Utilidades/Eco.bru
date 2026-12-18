@@ -5,13 +5,13 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/echo?origen=firu&id={{$guid}}
+  url: {{baseUrl}}/echo?origen=fumi&id={{$guid}}
   body: formUrlEncoded
   auth: none
 }
 
 params:query {
-  origen: firu
+  origen: fumi
   id: {{$guid}}
 }
 
@@ -37,7 +37,7 @@ script:post-response {
 tests {
   test("el servidor vio los headers", () => {
     expect(res.body.headers).to.have.property("x-marca", "desde-pre-request");
-    expect(res.body.headers).to.have.property("x-cliente", "firu");
+    expect(res.body.headers).to.have.property("x-cliente", "fumi");
     expect(res.body.headers["x-script"]).to.equal("si");
     expect(res.body.headers).to.not.have.property("x-apagado");
     expect(res.body.body).to.include("nombre=Josue+Montero");

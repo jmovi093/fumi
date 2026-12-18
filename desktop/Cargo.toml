@@ -1,15 +1,15 @@
 [package]
-name = "firu-desktop"
+name = "fumi-desktop"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 
 # Fuera del workspace a proposito: Tauri arrastra cientos de crates y la
-# libreria de ventanas del sistema; el resto de Firu no debe pagarlo.
+# libreria de ventanas del sistema; el resto de Fumi no debe pagarlo.
 [workspace]
 
 [dependencies]
-firu-server = { path = "../crates/firu-server" }
+fumi-server = { path = "../crates/fumi-server" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tokio = { version = "1", features = ["net", "rt-multi-thread"] }

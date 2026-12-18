@@ -518,70 +518,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
-name = "firu-cli"
-version = "0.1.0"
-dependencies = [
- "clap",
- "dunce",
- "firu-core",
- "firu-lang",
- "firu-server",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "firu-core"
-version = "0.1.0"
-dependencies = [
- "base64",
- "dunce",
- "fastrand",
- "firu-lang",
- "reqwest",
- "rquickjs",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "firu-lang"
-version = "0.1.0"
-dependencies = [
- "pretty_assertions",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "firu-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "base64",
- "dunce",
- "firu-core",
- "firu-lang",
- "futures-util",
- "getrandom 0.4.4",
- "mime_guess",
- "notify",
- "reqwest",
- "rust-embed",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-stream",
-]
-
-[[package]]
 name = "flate2"
 version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -611,6 +547,70 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "fumi-cli"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "dunce",
+ "fumi-core",
+ "fumi-lang",
+ "fumi-server",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "fumi-core"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "dunce",
+ "fastrand",
+ "fumi-lang",
+ "reqwest",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "fumi-lang"
+version = "0.1.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fumi-server"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64",
+ "dunce",
+ "fumi-core",
+ "fumi-lang",
+ "futures-util",
+ "getrandom 0.4.4",
+ "mime_guess",
+ "notify",
+ "reqwest",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 import type { CollectionInfo, DataRow, HistoryEntry, HistoryMeta, EnvView, RequestDoc, RunResult, Settings, Tree, VarMap, Workspace } from './types';
 
-const TOKEN_KEY = 'firu.token';
+const TOKEN_KEY = 'fumi.token';
 
-/** El enlace que imprime `firu serve` trae el token en el fragmento, que no viaja al servidor. */
+/** El enlace que imprime `fumi serve` trae el token en el fragmento, que no viaja al servidor. */
 function readToken(): string {
   const match = location.hash.match(/token=([^&]+)/);
   if (match) {
@@ -40,7 +40,7 @@ async function call<T>(method: string, path: string, params: Record<string, stri
     });
   } catch (error) {
     if ((error as Error).name === 'AbortError') throw error;
-    throw new ApiError(0, 'No hay conexión con Firu. Revisa que `firu serve` siga corriendo.');
+    throw new ApiError(0, 'No hay conexión con Fumi. Revisa que `fumi serve` siga corriendo.');
   }
   const text = await response.text();
   if (!response.ok) {

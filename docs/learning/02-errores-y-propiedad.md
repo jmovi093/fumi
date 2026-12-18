@@ -1,9 +1,9 @@
 # 02 — Errores, `?` y propiedad
 
-Codigo: `crates/firu-core/src/error.rs` y `collection.rs`.
+Codigo: `crates/fumi-core/src/error.rs` y `collection.rs`.
 
 - **`Result<T, E>`** es un valor, no una excepcion. `?` devuelve el error al que llamo, convirtiendolo
-  con `From` si hace falta. En `firu-server/src/error.rs`, `From<firu_core::Error> for ApiError`
+  con `From` si hace falta. En `fumi-server/src/error.rs`, `From<fumi_core::Error> for ApiError`
   decide el codigo HTTP en un solo lugar.
 - **`thiserror`** escribe por nosotros `Display` y `Error` a partir de los atributos `#[error("...")]`.
 - **Trait propio sobre tipo ajeno.** `IoContext::at(path)` agrega un metodo a `std::io::Result`.
@@ -12,7 +12,7 @@ Codigo: `crates/firu-core/src/error.rs` y `collection.rs`.
 
 # 03 — Async
 
-Codigo: `run.rs`, `http.rs`, `firu-server/src/state.rs`.
+Codigo: `run.rs`, `http.rs`, `fumi-server/src/state.rs`.
 
 - `async fn` devuelve un *future*: no hace nada hasta que alguien hace `.await`.
 - `tokio` es quien los ejecuta. `#[tokio::main]` y `#[tokio::test]` crean el motor.

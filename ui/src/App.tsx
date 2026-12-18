@@ -15,7 +15,15 @@ import { isDirty, report, useStore, type Tab } from './store';
 import { isDesktop, windowControls } from './desktop';
 import { toggleTheme } from './theme';
 
-const Logo = () => <img src="/favicon.svg" alt="" width={22} height={22} />;
+/** La F de Fumi con la esquina doblada (brand/fumi-glyph.svg). */
+const Logo = () => (
+  <svg viewBox="0 0 28 40" height={20} aria-hidden>
+    <g transform="translate(0 -14)">
+      <path d="M0 54V24l10-10h18v10H10v7h10v10H10v13z" fill="currentColor" />
+      <path d="M0 24l10-10v10z" fill="var(--accent)" />
+    </g>
+  </svg>
+);
 
 // En pantalla ancha no hay nada que cerrar. Fuera del componente para no cambiar en cada dibujo.
 const stayOpen = () => {};
@@ -32,8 +40,8 @@ export function App() {
     return (
       <div className="gate">
         <Unplug size={28} aria-hidden />
-        <h1>Sin conexión con Firu</h1>
-        <p>Comprueba que `firu serve` siga corriendo en el equipo.</p>
+        <h1>Sin conexión con Fumi</h1>
+        <p>Comprueba que `fumi serve` siga corriendo en el equipo.</p>
         <button type="button" className="btn btn-primary" onClick={() => void boot()}>
           Reintentar
         </button>
@@ -56,7 +64,7 @@ function Locked() {
     >
       <KeyRound size={28} aria-hidden />
       <h1>Falta el token</h1>
-      <p>Pega el enlace completo que imprimió `firu serve`, o solo el token.</p>
+      <p>Pega el enlace completo que imprimió `fumi serve`, o solo el token.</p>
       <input className="field" value={value} onChange={(e) => setValue(e.target.value)} aria-label="Token" autoFocus />
       <button type="submit" className="btn btn-primary" disabled={!value.trim()}>
         Entrar
@@ -167,7 +175,7 @@ function Shell() {
         )}
         <span className="brand" data-tauri-drag-region>
           <Logo />
-          <strong>Firu</strong>
+          <strong>Fumi</strong>
         </span>
         {!!workspace?.collections.length && (
           <Picker label="Colección" className="collection-picker" value={collection} options={workspace.collections.map((c) => ({ value: c.path, label: c.name }))} onChange={(path) => void selectCollection(path)} />
@@ -218,7 +226,7 @@ function Shell() {
           <Logo />
           <h1>No hay colecciones aquí todavía</h1>
           <p>
-            Firu busca carpetas con <code>bruno.json</code> dentro de <code>{workspace?.root}</code>.
+            Fumi busca carpetas con <code>bruno.json</code> dentro de <code>{workspace?.root}</code>.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => void newCollection()}>
             <FolderPlus size={14} />

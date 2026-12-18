@@ -40,5 +40,5 @@ jobs:
         working-directory: desktop
       - uses: actions/upload-artifact@v4
         with:
-          name: firu-windows
+          name: fumi-windows
           path: desktop/target/release/bundle/nsis/*.exe

@@ -1,4 +1,4 @@
-// Compara Firu con el parser oficial de Bruno en los dos sentidos.
+// Compara Fumi con el parser oficial de Bruno en los dos sentidos.
 // Uso: npm test   (opcional: BRU_DIRS=/ruta:/otra para revisar colecciones reales, solo lectura)
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const bru = require('@usebruno/lang');
 const root = join(import.meta.dirname, '../..');
 
-execFileSync('cargo', ['build', '-q', '-p', 'firu-lang', '--example', 'bru_tool'], { cwd: root, stdio: 'inherit' });
+execFileSync('cargo', ['build', '-q', '-p', 'fumi-lang', '--example', 'bru_tool'], { cwd: root, stdio: 'inherit' });
 const target = process.env.CARGO_TARGET_DIR || join(root, 'target');
 const tool = join(target, 'debug/examples/bru_tool');
 const run = (mode, kind, input) => execFileSync(tool, [mode, kind], { input, encoding: 'utf8' });
@@ -48,7 +48,7 @@ function fromOfficial(j) {
   };
 }
 
-function fromFiru(j) {
+function fromFumi(j) {
   return {
     name: j.name,
     method: j.method,
@@ -80,7 +80,7 @@ function same(label, expected, actual) {
   console.error(`\nFALLA: ${label}`);
   for (const key of Object.keys(expected)) {
     if (!isDeepStrictEqual(expected[key], actual[key])) {
-      console.error(`  ${key}\n    bruno: ${JSON.stringify(expected[key])}\n    firu : ${JSON.stringify(actual[key])}`);
+      console.error(`  ${key}\n    bruno: ${JSON.stringify(expected[key])}\n    fumi : ${JSON.stringify(actual[key])}`);
     }
   }
 }
@@ -121,11 +121,11 @@ const hostile = {
 };
 
 const hostileBru = bru.jsonToBruV2(structuredClone(hostile));
-same('Firu lee lo que escribe Bruno', fromOfficial(bru.bruToJsonV2(hostileBru)), fromFiru(JSON.parse(run('read', 'request', hostileBru))));
+same('Fumi lee lo que escribe Bruno', fromOfficial(bru.bruToJsonV2(hostileBru)), fromFumi(JSON.parse(run('read', 'request', hostileBru))));
 
 const model = JSON.parse(run('read', 'request', hostileBru));
 const rewritten = run('write', 'request', JSON.stringify(model));
-same('Bruno lee lo que escribe Firu', fromOfficial(bru.bruToJsonV2(hostileBru)), fromOfficial(bru.bruToJsonV2(rewritten)));
+same('Bruno lee lo que escribe Fumi', fromOfficial(bru.bruToJsonV2(hostileBru)), fromOfficial(bru.bruToJsonV2(rewritten)));
 
 const envBru = bru.envJsonToBruV2({
   variables: [
@@ -135,12 +135,12 @@ const envBru = bru.envJsonToBruV2({
     { name: 'token', value: '', enabled: true, secret: true },
   ],
 });
-const firuEnv = JSON.parse(run('read', 'env', envBru));
+const fumiEnv = JSON.parse(run('read', 'env', envBru));
 const officialEnv = bru.bruToEnvJsonV2(envBru).variables;
 same(
   'entorno',
   { vars: kv(officialEnv.filter((v) => !v.secret)), secrets: officialEnv.filter((v) => v.secret).map((v) => v.name) },
-  { vars: kv(firuEnv.vars), secrets: firuEnv.secrets.map((v) => v.key) },
+  { vars: kv(fumiEnv.vars), secrets: fumiEnv.secrets.map((v) => v.key) },
 );
 
 // Colecciones reales, si se indican.
@@ -155,7 +155,7 @@ for (const dir of (process.env.BRU_DIRS ?? join(root, 'examples')).split(':').fi
   for (const path of walk(dir)) {
     if (basename(dirname(path)) === 'environments' || ['folder.bru', 'collection.bru'].includes(basename(path))) continue;
     const src = readFileSync(path, 'utf8');
-    same(path, fromOfficial(bru.bruToJsonV2(src)), fromFiru(JSON.parse(run('read', 'request', src))));
+    same(path, fromOfficial(bru.bruToJsonV2(src)), fromFumi(JSON.parse(run('read', 'request', src))));
   }
 }
 

@@ -1,4 +1,4 @@
-// Espejo de los tipos que serializa el servidor (firu-lang y firu-core).
+// Espejo de los tipos que serializa el servidor (fumi-lang y fumi-core).
 
 export interface Entry {
   key: string;
